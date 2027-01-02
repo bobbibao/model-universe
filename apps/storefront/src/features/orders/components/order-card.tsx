@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { DeliveryEta } from '@/components/product/delivery-eta';
 import { IncludedGifts } from '@/components/product/included-gifts';
 import { LineIcon } from '@/components/icons/line-icon';
@@ -11,6 +12,7 @@ import { OrderProgress } from './order-progress';
 import {
   arrivalOf,
   canCancel,
+  canComplain,
   type IOrderView,
   isUnboxingSoon,
   liveShipmentsOf,
@@ -83,6 +85,7 @@ interface IActionsProps extends IOrderProps {
   readonly isBuyingAgain?: boolean;
   readonly onToggle: (isOpen: boolean) => void;
   readonly onBuyAgain: () => void;
+  readonly onComplain: () => void;
   readonly onCancel: () => void;
 }
 
@@ -93,6 +96,7 @@ const CardActions = ({
   isBuyingAgain = false,
   onToggle,
   onBuyAgain,
+  onComplain,
   onCancel,
 }: IActionsProps) => {
   const t = useTranslations('purchases.actions');
@@ -117,6 +121,12 @@ const CardActions = ({
           {isBuyingAgain ? tCommon('processing') : t('buyAgain')}
         </button>
       )}
+      {/* The open order asks the server, whose clock decides, and has the same button. */}
+      {!isOpen && canComplain(order) && (
+        <button type="button" className="mu-button mu-button-secondary" onClick={onComplain}>
+          {t('complain')}
+        </button>
+      )}
       {canCancel(order) && (
         <button type="button" className="order-card-cancel" onClick={onCancel}>
           {tCancellation(needsCancelRequest(order) ? 'requestButton' : 'button')}
@@ -138,20 +148,24 @@ const CardActions = ({
 
 interface IDetailProps extends Pick<IOrderProps, 'order'> {
   readonly prices: ShownPrices;
+  readonly isComplaining: boolean;
+  readonly onComplain: (isComplaining: boolean) => void;
   readonly onChanged: () => Promise<void>;
 }
 
-const CardDetail = ({ order, prices, onChanged }: IDetailProps) => (
+const CardDetail = ({ order, prices, isComplaining, onComplain, onChanged }: IDetailProps) => (
   <div className="order-card-detail">
     <OrderProgress order={order} shipments={order.shipments} />
     <OrderNotices order={order} />
     <OrderDetails order={order} prices={prices} onChanged={onChanged} />
     {order.status === 'CANCELLED' && order.prepaidVnd > 0 && <OrderRefunds order={order} onChanged={onChanged} />}
-    {order.status === 'DELIVERED' && <OrderReturnsPanel order={order} onChanged={onChanged} />}
+    {order.status === 'DELIVERED' && (
+      <OrderReturnsPanel order={order} isAsking={isComplaining} onAsk={onComplain} onChanged={onChanged} />
+    )}
   </div>
 );
 
-export interface IOrderCardProps extends Omit<IActionsProps, 'state'> {
+export interface IOrderCardProps extends Omit<IActionsProps, 'state' | 'onComplain'> {
   /** The last day to review what arrived. */
   readonly reviewBy: string | null;
   readonly heading?: 'h2' | 'h3';
@@ -164,6 +178,11 @@ export interface IOrderCardProps extends Omit<IActionsProps, 'state'> {
 export const OrderCard = ({ reviewBy, heading = 'h2', chanceOf, onReview, onChanged, ...actions }: IOrderCardProps) => {
   const t = useTranslations('reviewRewards');
   const { order, isOpen } = actions;
+  const [isComplaining, setIsComplaining] = useState(false);
+  const complain = (): void => {
+    setIsComplaining(true);
+    if (!isOpen) actions.onToggle(true);
+  };
   const state = stateOf(order);
   const next = useNextText({ order, state });
   const arrival = state === 'toPay' ? null : arrivalOf(order, order.shipments);
@@ -178,17 +197,7 @@ export const OrderCard = ({ reviewBy, heading = 'h2', chanceOf, onReview, onChan
         </p>
       )}
       {isUnboxingSoon(order) && (
-        <UnboxingNotice
-          order={order}
-          heading={heading === 'h3' ? 'h4' : 'h3'}
-          onReport={
-            isOpen
-              ? undefined
-              : () => {
-                  actions.onToggle(true);
-                }
-          }
-        />
+        <UnboxingNotice order={order} heading={heading === 'h3' ? 'h4' : 'h3'} onReport={complain} />
       )}
       {arrival && <DeliveryEta {...arrival} className="order-card-eta" />}
       {state === 'delivered' && reviewBy !== null && (
@@ -207,8 +216,16 @@ export const OrderCard = ({ reviewBy, heading = 'h2', chanceOf, onReview, onChan
         className="order-card-gifts"
       />
       <CardTotal order={order} />
-      <CardActions {...actions} state={state} />
-      {isOpen && <CardDetail order={order} prices={prices} onChanged={onChanged} />}
+      <CardActions {...actions} state={state} onComplain={complain} />
+      {isOpen && (
+        <CardDetail
+          order={order}
+          prices={prices}
+          isComplaining={isComplaining}
+          onComplain={setIsComplaining}
+          onChanged={onChanged}
+        />
+      )}
     </article>
   );
 };

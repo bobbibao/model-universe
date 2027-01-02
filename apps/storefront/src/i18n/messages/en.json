@@ -814,6 +814,8 @@
     "RETURN_TOO_LATE": "The time to send a request here is over. Contact the shop on Zalo, Messenger or by phone.",
     "RETURN_QUANTITY": "More than what can still be returned. Reload the page.",
     "RETURN_VIDEO_REQUIRED": "Upload the video of opening the parcel that shows the problem.",
+    "NO_EVIDENCE_REQUEST": "The shop no longer waits for evidence in this complaint. Reload the page.",
+    "EVIDENCE_TOO_LATE": "The time to send more evidence is over. Contact the shop on Zalo, Messenger or by phone.",
     "NO_OPEN_OFFER": "This offer no longer waits for an answer.",
     "VERSION_CONFLICT": "The shop just changed its offer. Look at it again before you answer.",
     "REPLACEMENT_UNAVAILABLE": "The other model is just sold out. Ask for another offer.",
@@ -1108,15 +1110,11 @@
     "removeItem": "Remove {name} from cart"
   },
   "returns": {
-    "title": "Returns and model support",
+    "complain": "Report a problem",
+    "title": "Complaints and returns",
     "deadline": "Send your request before {time}. Later, contact the shop on Zalo, Messenger or by phone.",
     "case": "Case #{id}",
     "proposedRefund": "Proposed refund: {amount}",
-    "status": {
-      "REQUESTED": "Awaiting review",
-      "RECEIVED": "Received",
-      "REJECTED": "Rejected"
-    },
     "reasons": {
       "defective": "Defective model",
       "not_as_described": "Significant description mismatch",
@@ -1127,15 +1125,14 @@
       "undisclosed_defect": "Undisclosed defect",
       "shipping_damage": "Shipping damage"
     },
-    "requestTitle": "Support case · Order {id}",
+    "requestTitle": "Complaint · Order {id}",
     "allRequested": "All units of this line already have a request.",
     "chooseReason": "Choose a reason",
     "note": "Details for the shop",
     "evidence": "Unboxing video (required) and photos",
     "evidenceNote": "Upload one continuous video from opening the parcel until the problem is clear (MP4/MOV/WebM, up to 100 MB); photos can be added.",
-    "ownerNote": "The shop owner reviews the video and contacts you directly to agree on the return and refund.",
-    "toastCreated": "Support request received.",
-    "request": "Open a support case",
+    "ownerNote": "The shop looks at the video, then confirms and gives you a complaint code, or asks for more if it is not clear enough. After that you agree on a solution together.",
+    "toastCreated": "The shop received your complaint.",
     "intro": "Select the model and explain what differs from the agreed condition. A continuous video from opening the parcel until the problem is clear is required; photos can be added.",
     "windowClosed": "The time to send a request here is over. Contact the shop through one of these channels.",
     "quantity": "Quantity (up to {max})",
@@ -1145,7 +1142,29 @@
     "selectReasons": "Choose a reason for every selected model.",
     "rejection": "Review reason: {reason}",
     "videoRequired": "Please upload an unboxing video that shows the problem.",
-    "removeEvidence": "Remove {name} from the request"
+    "removeEvidence": "Remove {name} from the request",
+    "complaint": "Complaint {code}",
+    "stage": {
+      "waiting": "Awaiting review",
+      "evidence": "More evidence needed",
+      "confirmed": "Confirmed by the shop",
+      "offered": "Waiting for your answer",
+      "revise": "Waiting for a new offer",
+      "accepted": "Accepted, awaiting completion",
+      "resolved": "Completed",
+      "rejected": "Rejected"
+    },
+    "openedByShop": "The shop opened this for you from what you reported.",
+    "evidenceAnswer": {
+      "title": "The shop needs to see more",
+      "due": "Send it before {time}. Later, the shop decides with what it has.",
+      "files": "More photos or videos",
+      "filesNote": "MP4/MOV/WebM up to 100 MB, photos up to 10 MB.",
+      "note": "Message for the shop (optional)",
+      "fileRequired": "Choose at least one photo or video.",
+      "send": "Send evidence",
+      "sent": "Your evidence was sent to the shop."
+    }
   },
   "unboxing": {
     "kicker": "Important when your parcel arrives",
@@ -2117,11 +2136,17 @@
       "offered": "Offer recorded",
       "accepted": "Customer accepted",
       "rejected": "Customer requested revision",
-      "resolved": "Completion verified"
+      "resolved": "Completion verified",
+      "confirmed": "Shop confirmed the complaint",
+      "evidence_requested": "Shop asked for more evidence",
+      "evidence_added": "Customer sent more evidence"
     },
     "reviseNote": "What should the shop change? (optional, sent only when you ask for a revision)",
     "reviseNoteShown": "Requested change: {note}",
-    "acceptNoteTerms": "Read the proposal and its version carefully before agreeing."
+    "acceptNoteTerms": "Read the proposal and its version carefully before agreeing.",
+    "confirmed": "The shop confirmed the complaint and is preparing a solution.",
+    "awaitingEvidence": "The shop is waiting for more evidence from you.",
+    "noteShown": "Note: {note}"
   },
   "buyback": {
     "title": "Sell your model kits",
@@ -2524,9 +2549,12 @@
       "partner_update": "Seller profile update",
       "partner_listing_update": "Listing update",
       "order_return_received": "The shop received your return",
-      "order_return_rejected": "Your return request was not accepted",
+      "order_return_rejected": "Your complaint was not accepted",
       "order_support_offered": "The shop offered a support resolution for you to accept",
-      "order_support_resolved": "Your support resolution is complete"
+      "order_support_resolved": "Your support resolution is complete",
+      "complaint_received": "The shop received your complaint",
+      "complaint_confirmed": "The shop confirmed your complaint",
+      "complaint_evidence_requested": "The shop needs more evidence for your complaint"
     },
     "amounts": {
       "amountVnd": "Amount: {amount}",
@@ -2676,8 +2704,8 @@
         "answer": "Eligible points are awarded after a paid, delivered order is completed with no open dispute. Shipping and service charges do not earn points. Availability follows the approved membership policy."
       },
       "returns": {
-        "question": "Where can I request a return?",
-        "answer": "Open Orders & returns, expand the relevant order and review the options available for its current status. Submit the requested evidence when a return is eligible."
+        "question": "Where can I complain or ask for a return?",
+        "answer": "Open Orders & returns, press Report a problem on the order you received and send the unboxing video. Once the shop confirms it, you get a complaint code and follow the solution in the order."
       },
       "address": {
         "question": "Can I keep more than one delivery address?",
@@ -3806,12 +3834,14 @@
       "returns": "Returns & refunds"
     },
     "returnState": {
-      "REQUESTED": "Return: awaiting inspection",
-      "RECEIVED": "Return: received by the shop",
-      "REJECTED": "Return: rejected",
-      "OFFERED": "Return: your reply needed",
-      "AGREED": "Return: resolution agreed",
-      "RESOLVED": "Return: resolved"
+      "waiting": "Complaint: awaiting review",
+      "evidence": "Complaint: more evidence needed",
+      "confirmed": "Complaint: confirmed by the shop",
+      "offered": "Complaint: waiting for your answer",
+      "revise": "Complaint: waiting for a new offer",
+      "accepted": "Complaint: solution agreed",
+      "resolved": "Complaint: completed",
+      "rejected": "Complaint: rejected"
     },
     "state": {
       "toPay": "To pay",
@@ -3864,7 +3894,8 @@
       "track": "Track order",
       "buyAgain": "Buy again",
       "detail": "View details",
-      "hideDetail": "Hide"
+      "hideDetail": "Hide",
+      "complain": "Report a problem"
     },
     "progress": {
       "label": "Order progress",

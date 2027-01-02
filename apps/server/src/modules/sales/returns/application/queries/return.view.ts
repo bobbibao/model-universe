@@ -1,4 +1,5 @@
 import type { IOrder } from '../../../orders/index.js';
+import { codeOf, type ReturnStage, stageOf } from '../../domain/complaint.policy.js';
 import type { IReturnLine, IReturnProps, ReturnRequest } from '../../domain/return.entity.js';
 import type { ReturnRefusal } from '../../domain/return.policy.js';
 import type { IReturnEvent } from '../ports/return.repository.interface.js';
@@ -11,8 +12,11 @@ interface IReturnLineView
 
 export interface IReturnView extends Omit<
   IReturnProps,
-  'customerUserId' | 'processedByUserId' | 'isReplacementReserved' | 'lines'
+  'customerUserId' | 'processedByUserId' | 'isReplacementReserved' | 'confirmedByUserId' | 'lines'
 > {
+  /** Such as `KN12`; `null` before the shop confirmed the complaint. */
+  readonly code: string | null;
+  readonly stage: ReturnStage;
   readonly lines: readonly IReturnLineView[];
 }
 
@@ -20,7 +24,7 @@ export interface IReturnEventView {
   readonly id: number;
   readonly action: IReturnEvent['action'];
   readonly version: number;
-  /** What the customer wants to be different. */
+  /** What one of them wrote with this step. */
   readonly note: string | null;
   /** How the shop kept its word; staff do not see it. */
   readonly fulfillment: { readonly externalReference: string; readonly details: string } | null;
@@ -72,9 +76,11 @@ export const toReturnView = (request: ReturnRequest, order: Pick<IOrder, 'lines'
   const sold = new Map(order.lines.map((line) => [line.id, line]));
   const { lines, ...props } = request.props;
   const { id, orderId, status, customerNote, adminNote, receivedAt, processedAt, createdAt } = props;
-  const { resolutionVersion, resolutionStatus, resolutionTerms } = props;
+  const { resolutionVersion, resolutionStatus, resolutionTerms, confirmedAt, isOpenedByShop, evidenceRequest } = props;
   return {
     id,
+    code: codeOf(request.props),
+    stage: stageOf(request.props, new Date()),
     orderId,
     status,
     customerNote,
@@ -84,6 +90,9 @@ export const toReturnView = (request: ReturnRequest, order: Pick<IOrder, 'lines'
     resolutionVersion,
     resolutionStatus,
     resolutionTerms,
+    confirmedAt,
+    isOpenedByShop,
+    evidenceRequest,
     createdAt,
     lines: lines.flatMap((line) => {
       const bought = sold.get(line.orderItemId);

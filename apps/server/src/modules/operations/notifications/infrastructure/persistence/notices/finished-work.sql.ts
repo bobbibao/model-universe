@@ -43,7 +43,9 @@ export const SETTLE_FINISHED_WORK = `
     SELECT told.id
       FROM told JOIN returns.return_request request ON request.id = told.thing_id
      WHERE thing = 'return'
-       AND CASE WHEN dedupe_key LIKE '%:requested' THEN request.status <> 'REQUESTED'
+       AND CASE WHEN dedupe_key LIKE '%:requested' OR split_part(dedupe_key, ':', 3) = 'evidence'
+                THEN request.status <> 'REQUESTED'
+                     OR (split_part(dedupe_key, ':', 3) = 'evidence' AND request.evidence_due_at >= now())
                      OR coalesce(request.resolution_status, 'pending') <> 'pending'
                 ELSE coalesce(request.resolution_status, '') <> split_part(dedupe_key, ':', 3) END
     UNION ALL

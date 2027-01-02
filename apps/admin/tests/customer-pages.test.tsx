@@ -145,7 +145,7 @@ const profile = {
     },
   ],
   holds: [{ id: 5, productName: 'Nu', status: 'holding', totalVnd: 500_000, paidVnd: 100_000, createdAt: AT }],
-  returns: [{ id: 6, orderId: 12, status: 'REQUESTED', createdAt: AT }],
+  returns: [{ id: 6, orderId: 12, code: null, stage: 'waiting', createdAt: AT }],
   messages: [{ id: 9, message: 'Shop còn hàng không?', status: 'NEW', createdAt: AT }],
 };
 
@@ -157,7 +157,7 @@ it('shows what the shop knows about one customer', async () => {
   expect(screen.getByText(/Đơn hàng, Giữ hàng · dùng 3 lần/)).toBeInTheDocument();
   expect(screen.getByText('+90')).toBeInTheDocument();
   expect(screen.getByText('Nhập nhầm')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Yêu cầu #6 cho MU12' })).toHaveAttribute('href', '/returns/6');
+  expect(screen.getByRole('link', { name: 'Khiếu nại #6 cho MU12' })).toHaveAttribute('href', '/returns/6');
   for (const link of screen.getAllByRole('link', { name: 'MU12' })) expect(link).toHaveAttribute('href', '/orders/12');
 });
 

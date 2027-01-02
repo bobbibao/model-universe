@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   arrivalOf,
   canCancel,
+  canComplain,
   type IOrderView,
   meetingOf,
   parcelsOf,
@@ -55,15 +56,23 @@ describe('where an order is', () => {
     expect(stateOf(viewOf(values))).toBe(state);
   });
 
-  it.each([
-    ['REQUESTED', { status: 'REQUESTED', resolutionStatus: null }],
-    ['OFFERED', { status: 'RECEIVED', resolutionStatus: 'offered' }],
-    ['AGREED', { status: 'RECEIVED', resolutionStatus: 'accepted' }],
-    ['RECEIVED', { status: 'RECEIVED', resolutionStatus: 'rejected' }],
-    ['REJECTED', { status: 'REJECTED', resolutionStatus: 'offered' }],
-  ] as const)('its newest return is %s', (state, values) => {
-    const older = returnOf({ id: 4, status: 'REJECTED' });
-    expect(returnStateOf(viewOf({ returns: [older, returnOf(values)] }))).toBe(state);
+  it('says how far its newest complaint got', () => {
+    const older = returnOf({ id: 4, stage: 'rejected' });
+    expect(returnStateOf({ returns: [] })).toBeNull();
+    expect(returnStateOf({ returns: [older, returnOf({ stage: 'offered' })] })).toBe('offered');
+  });
+
+  it('takes a complaint while its time runs, about what nobody complained of yet', () => {
+    const now = Date.parse('2026-12-26T03:00:00.000Z');
+    const arrived = { status: 'DELIVERED', deliveredAt: '2026-12-25T03:00:01.000Z', returnWindowHours: 24 } as const;
+    const isTaken = (values: Parameters<typeof viewOf>[0] = {}) => canComplain(viewOf({ ...arrived, ...values }), now);
+    const [item] = viewOf().items;
+    const about = (quantity: number) => returnOf().lines.map((line) => ({ ...line, orderItemId: item!.id, quantity }));
+    expect(isTaken()).toBe(true);
+    expect(isTaken({ status: 'SHIPPED', deliveredAt: null })).toBe(false);
+    expect(isTaken({ deliveredAt: '2026-12-25T03:00:00.000Z' })).toBe(false);
+    expect(isTaken({ returns: [returnOf({ lines: about(item!.quantity) })] })).toBe(false);
+    expect(isTaken({ returns: [returnOf({ stage: 'rejected', lines: about(item!.quantity) })] })).toBe(true);
   });
 
   it('can be cancelled until the carrier has it', () => {

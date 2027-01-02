@@ -45,7 +45,7 @@ export class CustomerProfileReader {
       ),
     returns: async (userId) => {
       const { items } = await this.returns.listOfCustomer(userId, { page: 1, perPage: MAX_LINES });
-      return items.map(({ orderId, status }) => `Order #${orderId}: ${status}`);
+      return items.map(({ orderId, code, stage }) => `Order #${orderId}: ${code ?? 'no code yet'}, ${stage}`);
     },
     habits: (userId) => this.habits(userId),
     preferences: async (userId) =>

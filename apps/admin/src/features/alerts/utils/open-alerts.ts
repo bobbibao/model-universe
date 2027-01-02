@@ -42,7 +42,7 @@ export const alertPath = ({ page, orderId }: Pick<ShopAlert, 'page' | 'orderId'>
 /** What the button to each page says. The pages are the server's; one nobody has met here gets the plain words. */
 const ACTIONS: readonly (readonly [start: string, label: string])[] = [
   ['/reservations', 'Mở phiếu giữ hàng'],
-  ['/returns', 'Mở yêu cầu hỗ trợ'],
+  ['/returns', 'Mở khiếu nại'],
   ['/partner-listings', 'Mở hàng của đối tác'],
   ['/partners', 'Mở hồ sơ đối tác'],
   ['/buyback', 'Mở yêu cầu thu mua'],

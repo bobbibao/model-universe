@@ -27,6 +27,9 @@ import {
   reservationPaymentUnallocatedEvent,
 } from '#events/reservations.events.js';
 import {
+  complaintConfirmedEvent,
+  evidenceAddedEvent,
+  evidenceRequestedEvent,
   returnReceivedEvent,
   returnRejectedEvent,
   returnRequestedEvent,
@@ -61,6 +64,9 @@ import { AnnounceReservationChangedHandler } from '#modules/operations/notificat
 import { AnnounceReservationDeadlineHandler } from '#modules/operations/notifications/application/announcements/reservations/announce-reservation-deadline.handler.js';
 import { AnnounceReservationPaidHandler } from '#modules/operations/notifications/application/announcements/reservations/announce-reservation-paid.handler.js';
 import { AnnounceReservationPaymentUnallocatedHandler } from '#modules/operations/notifications/application/announcements/reservations/announce-reservation-payment-unallocated.handler.js';
+import { AnnounceComplaintConfirmedHandler } from '#modules/operations/notifications/application/announcements/returns/announce-complaint-confirmed.handler.js';
+import { AnnounceEvidenceAddedHandler } from '#modules/operations/notifications/application/announcements/returns/announce-evidence-added.handler.js';
+import { AnnounceEvidenceRequestedHandler } from '#modules/operations/notifications/application/announcements/returns/announce-evidence-requested.handler.js';
 import { AnnounceReturnReceivedHandler } from '#modules/operations/notifications/application/announcements/returns/announce-return-received.handler.js';
 import { AnnounceReturnRejectedHandler } from '#modules/operations/notifications/application/announcements/returns/announce-return-rejected.handler.js';
 import { AnnounceReturnRequestedHandler } from '#modules/operations/notifications/application/announcements/returns/announce-return-requested.handler.js';
@@ -410,11 +416,29 @@ const cases = (): ICase[] => [
       customerUserId: 1,
       items: [{ productName: 'Dom', quantity: 1, reason: 'wrong_item' }],
     }),
-    customer: null,
+    customer: { kind: 'complaint_received', details: { returnId: 2 } },
     alert: {
       kind: 'return_requested',
       content: expect.stringContaining('1 × Dom (sai mô hình hoặc phiên bản)') as string,
     },
+  },
+  {
+    handler: AnnounceComplaintConfirmedHandler,
+    event: complaintConfirmedEvent.of({ returnId: 2, orderId, customerUserId: 1, isOpenedByShop: false }),
+    customer: { kind: 'complaint_confirmed', details: { code: 'KN2' } },
+    alert: null,
+  },
+  {
+    handler: AnnounceEvidenceRequestedHandler,
+    event: evidenceRequestedEvent.of({ returnId: 2, orderId, customerUserId: 1, note: 'Quay lại hộp', dueAt: AT }),
+    customer: { kind: 'complaint_evidence_requested', details: { request: 'Quay lại hộp', dueAt: AT } },
+    alert: null,
+  },
+  {
+    handler: AnnounceEvidenceAddedHandler,
+    event: evidenceAddedEvent.of({ returnId: 2, orderId, customerUserId: 1, hasNote: true, addedAt: AT }),
+    customer: null,
+    alert: { kind: 'return_requested', title: expect.stringMatching(/^Khách đã gửi thêm bằng chứng/) as string },
   },
   {
     handler: AnnounceReturnReceivedHandler,
@@ -467,7 +491,7 @@ const cases = (): ICase[] => [
       hasNote: true,
     }),
     customer: null,
-    alert: { kind: 'return_requested', title: 'Khách từ chối phương án đổi trả #2' },
+    alert: { kind: 'return_requested', title: 'Khách từ chối phương án cho khiếu nại KN2' },
   },
   {
     handler: AnnounceClaimChangedHandler,

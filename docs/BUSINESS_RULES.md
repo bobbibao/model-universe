@@ -157,6 +157,13 @@ product alone is enough for it.
 a video of the opening of the parcel. Later the customer writes to the shop. Each order keeps the hours it was sold with, so
 orders from before keep their 720 (30 days). The points of an order may still wait for up to 30 days, as the policy says.
 
+**Complaints.** A report becomes a complaint once an admin confirms it: only then it has a code, `KN` and its number, such as
+`KN12`, and only then goods are taken in or an offer is made. Confirming promises no money; every offer keeps its limit, what
+the customer paid for the goods. When the evidence is not enough, the shop asks for more: the customer has 24 hours from that
+moment (`EVIDENCE_HOURS`), nobody rejects the report meanwhile, and afterwards the shop decides with what it has. A report that
+came by Zalo, Messenger or phone, also after the 24 hours on the site, is opened by an admin at `/admin/returns/new` and is
+confirmed at once. Cases from before this rule count as confirmed when the goods were back or an offer was made.
+
 **Notices for the owner.** An alert leads to the page where its work is done, and closes by itself once that work is done
 there; the one about a cancelled order only once all of its money went back. The dashboard counts what waits for an answer: partners and their goods, buyback, pawn, returns, holds, messages, point
 claims, costs to approve, and proposals of the AI and of connected applications.

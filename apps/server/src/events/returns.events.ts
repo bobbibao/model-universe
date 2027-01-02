@@ -18,6 +18,24 @@ export const returnRequestedEvent = defineEvent(
   }),
 );
 
+/** The shop agreed that something is wrong, so there is a code now. */
+export const complaintConfirmedEvent = defineEvent(
+  'returns.ComplaintConfirmed.v1',
+  returnSchema.extend({ isOpenedByShop: z.boolean() }),
+);
+
+/** The shop has to see more before it decides. */
+export const evidenceRequestedEvent = defineEvent(
+  'returns.EvidenceRequested.v1',
+  returnSchema.extend({ note: z.string(), dueAt: z.iso.datetime() }),
+);
+
+/** The customer sent what the shop asked for. */
+export const evidenceAddedEvent = defineEvent(
+  'returns.EvidenceAdded.v1',
+  returnSchema.extend({ hasNote: z.boolean(), addedAt: z.iso.datetime() }),
+);
+
 /** The goods arrived. */
 export const returnReceivedEvent = defineEvent(
   'returns.ReturnReceived.v1',

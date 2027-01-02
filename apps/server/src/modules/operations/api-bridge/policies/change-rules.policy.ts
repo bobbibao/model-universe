@@ -215,6 +215,12 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
     looks: ({ orderIds }) => eachOf('AdminOrder.get', 'orderId', orderIds),
   },
   'AdminOrder.rejectCancellation': { sentence: 'Từ chối yêu cầu hủy đơn và báo lý do cho khách' },
+  'AdminReturn.askForEvidence': { sentence: 'Hỏi khách thêm bằng chứng, khách có 24 giờ để gửi' },
+  'AdminReturn.confirm': { sentence: 'Xác nhận khiếu nại và cấp mã cho khách' },
+  'AdminReturn.open': {
+    sentence: 'Mở khiếu nại giúp khách, xác nhận và cấp mã ngay',
+    looks: look('AdminOrder.get', 'orderId'),
+  },
   'AdminReturn.offer': { sentence: 'Đề nghị khách cách giải quyết đơn trả hàng' },
   'AdminReturn.restock': { sentence: 'Đưa hàng trả lại lên kệ' },
   'AdminReturn.review': { sentence: 'Ghi kết quả kiểm hàng trả, hoặc từ chối đơn trả' },

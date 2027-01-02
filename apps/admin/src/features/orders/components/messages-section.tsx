@@ -36,7 +36,10 @@ const KIND_LABELS: Readonly<Record<string, string>> = {
   order_shipment_returned: 'Đơn hàng đã hoàn về cửa hàng',
   order_shipment_exception: 'Đơn hàng gặp sự cố vận chuyển',
   order_return_received: 'Cửa hàng đã nhận hàng trả lại',
-  order_return_rejected: 'Yêu cầu trả hàng bị từ chối',
+  order_return_rejected: 'Khiếu nại bị từ chối',
+  complaint_received: 'Cửa hàng đã nhận khiếu nại',
+  complaint_confirmed: 'Cửa hàng đã xác nhận khiếu nại',
+  complaint_evidence_requested: 'Cửa hàng hỏi thêm bằng chứng',
 };
 
 const rowsOf = ({ alerts, customerNotices }: OrderMessages) =>

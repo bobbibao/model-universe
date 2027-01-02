@@ -6,6 +6,8 @@ import {
   POSTGRES_INTEGER_MAX,
   vndSchema,
 } from '#platform/http/request.schema.js';
+import { RETURN_ACTIONS } from '../../application/ports/return.repository.interface.js';
+import { RETURN_STAGES, RETURN_TURNS } from '../../domain/complaint.policy.js';
 import {
   RECEIVED_CONDITIONS,
   RESOLUTION_STATUSES,
@@ -26,17 +28,34 @@ const expectedVersion = z.int().min(0);
 /** An amount that may be nothing. */
 const amountSchema = z.int().min(0).max(POSTGRES_INTEGER_MAX);
 
+const wantedLines = z
+  .array(z.object({ orderItemId: bodyId, quantity: z.int().min(1).max(999), reason: z.enum(RETURN_REASONS) }))
+  .min(1)
+  .max(100);
+const evidenceIds = z.array(bodyId).max(12);
+
 export const requestReturnSchema = z.object({
   orderId: bodyId,
-  lines: z
-    .array(z.object({ orderItemId: bodyId, quantity: z.int().min(1).max(999), reason: z.enum(RETURN_REASONS) }))
-    .min(1)
-    .max(100),
+  lines: wantedLines,
   note: optionalNote,
   /** The files the customer uploaded for a return, with the video of opening the parcel. */
-  evidenceIds: z.array(bodyId).max(12),
+  evidenceIds,
 });
 export type RequestReturnDto = z.output<typeof requestReturnSchema>;
+
+export const addEvidenceSchema = z.object({ evidenceIds: evidenceIds.min(1), note: optionalNote });
+export type AddEvidenceDto = z.output<typeof addEvidenceSchema>;
+
+export const openComplaintSchema = z.object({
+  orderId: bodyId,
+  lines: wantedLines,
+  note: text,
+  evidenceIds: evidenceIds.default([]),
+});
+export type OpenComplaintDto = z.output<typeof openComplaintSchema>;
+
+export const askForEvidenceSchema = z.object({ note: text });
+export type AskForEvidenceDto = z.output<typeof askForEvidenceSchema>;
 
 export const answerOfferSchema = z.object({
   expectedVersion,
@@ -45,7 +64,13 @@ export const answerOfferSchema = z.object({
 });
 export type AnswerOfferDto = z.output<typeof answerOfferSchema>;
 
-export const listReturnsSchema = z.object({ ...pageQueryFields, status: z.enum(RETURN_STATUSES).optional() });
+export const listReturnsSchema = z.object({
+  ...pageQueryFields,
+  /** Whose turn it is. */
+  turn: z.enum(RETURN_TURNS).optional(),
+  /** `KN12`, `MU12` or a number. */
+  q: z.string().trim().max(50).optional(),
+});
 export type ListReturnsDto = z.output<typeof listReturnsSchema>;
 
 export const reviewReturnSchema = z.discriminatedUnion('decision', [
@@ -130,6 +155,8 @@ const terms = z.object({
 
 const returnSchema = z.object({
   id,
+  code: z.string().nullable(),
+  stage: z.enum(RETURN_STAGES),
   orderId: id,
   status: z.enum(RETURN_STATUSES),
   customerNote: personal(z.string().nullable()),
@@ -139,6 +166,9 @@ const returnSchema = z.object({
   resolutionVersion: z.int(),
   resolutionStatus: z.enum(RESOLUTION_STATUSES).nullable(),
   resolutionTerms: terms.nullable(),
+  confirmedAt: isoTime.nullable(),
+  isOpenedByShop: z.boolean(),
+  evidenceRequest: z.object({ note: z.string(), dueAt: isoTime }).nullable(),
   createdAt: isoTime,
   lines: z.array(
     z.object({
@@ -169,7 +199,7 @@ export const returnDetailResponseSchema = returnSchema.extend({
   events: z.array(
     z.object({
       id,
-      action: z.enum(['offered', 'accepted', 'rejected', 'resolved']),
+      action: z.enum(RETURN_ACTIONS),
       version: z.int(),
       note: z.string().nullable(),
       fulfillment: z.object({ externalReference: z.string(), details: z.string() }).nullable(),

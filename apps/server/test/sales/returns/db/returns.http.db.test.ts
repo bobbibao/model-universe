@@ -79,8 +79,11 @@ const wishFor = async ({ id, lineIds }: Awaited<ReturnType<typeof sell>>, eviden
   note: 'The arm is loose',
   evidenceIds: evidenceIds ?? [await addFile()],
 });
-const openReturn = async (order?: Awaited<ReturnType<typeof sell>>) =>
+const askReturn = async (order?: Awaited<ReturnType<typeof sell>>) =>
   send('post', 'returns', customer, 201, await wishFor(order ?? (await sell())));
+const confirm = (id: number, status = 200) => send('post', `admin/returns/${id}/confirmation`, admin, status);
+/** With the code of the shop, so that goods and offers can follow. */
+const openReturn = async (order?: Awaited<ReturnType<typeof sell>>) => confirm((await askReturn(order)).id);
 const offer = (id: number, terms: object, status = 200, expectedVersion = 0) =>
   send('post', `admin/returns/${id}/resolution`, admin, status, { expectedVersion, details: 'As agreed', ...terms });
 const answer = (id: number, decision: string, status = 200, more: object = {}) =>
@@ -124,6 +127,9 @@ describe('access', () => {
     await send('get', 'admin/returns', customer, 403);
     await send('get', 'admin/returns', staff, 200);
     const changes = [
+      ['post', 'admin/returns'],
+      ['post', `admin/returns/${id}/confirmation`],
+      ['post', `admin/returns/${id}/evidence-request`],
       ['put', `admin/returns/${id}/intake`],
       ['put', `admin/returns/${id}/items/${lines[0]!.id}/restock`],
       ['post', `admin/returns/${id}/resolution`],
@@ -150,13 +156,14 @@ describe('access', () => {
       customer: { email: '1@test.example' },
     });
     expect(seen.events.map(({ action, fulfillment }) => [action, fulfillment])).toEqual([
+      ['confirmed', null],
       ['offered', null],
       ['accepted', null],
       ['resolved', null],
     ]);
     const full = await send('get', `admin/returns/${id}`, admin, 200);
     expect(full.refundLimits).toEqual({ orderVnd: PAID_VND, lines: [{ lineId: full.lines[0]!.id, maxVnd: PAID_VND }] });
-    expect(full.events[2]?.fulfillment).toMatchObject({ details: 'Done' });
+    expect(full.events[3]?.fulfillment).toMatchObject({ details: 'Done' });
   });
 });
 
@@ -225,6 +232,118 @@ describe('asking for a return', () => {
   });
 });
 
+describe('a complaint', () => {
+  const ask = (id: number, status = 200) =>
+    send('post', `admin/returns/${id}/evidence-request`, admin, status, { note: 'Film the arm again' });
+  const add = async (id: number, status = 200, actor = customer) =>
+    send('post', `returns/${id}/evidence`, actor, status, {
+      evidenceIds: [await addFile('image/webp', actor.userId)],
+      note: 'Here it is',
+    });
+  const list = async (query: string) =>
+    ((await send('get', `admin/returns?${query}`, admin, 200)) as unknown as { items: IAdminReturnView[] }).items.map(
+      ({ id, stage }) => [id, stage] as const,
+    );
+
+  it('gets its code when the shop confirms it, and no offer before', async () => {
+    const { id, code, stage } = await askReturn();
+    expect({ code, stage }).toEqual({ code: null, stage: 'waiting' });
+    expect(await offer(id, { outcome: 'repair' }, 409)).toMatchObject({ reason: 'NOT_CONFIRMED' });
+    const answers = await Promise.all(
+      [1, 2].map(() =>
+        request(app.getHttpServer()).post(`/api/v1/admin/returns/${id}/confirmation`).set(signedInAs(admin)),
+      ),
+    );
+    expect(answers.map(({ status }) => status).sort()).toEqual([200, 409]);
+    const seen = await send('get', `returns/${id}`, customer, 200);
+    expect(seen).toMatchObject({ code: `KN${id}`, stage: 'confirmed', events: [{ action: 'confirmed', version: 0 }] });
+    expect(await events()).toEqual(['returns.ReturnRequested.v1', 'returns.ComplaintConfirmed.v1']);
+  });
+
+  it('asks the customer for more, who has a day to answer', async () => {
+    const { id } = await askReturn();
+    expect(await add(id, 409)).toMatchObject({ reason: 'NO_EVIDENCE_REQUEST' });
+    expect(await ask(id)).toMatchObject({ stage: 'evidence', evidenceRequest: { note: 'Film the arm again' } });
+    expect(
+      await send('put', `admin/returns/${id}/intake`, admin, 409, { decision: 'REJECTED', note: 'No' }),
+    ).toMatchObject({ reason: 'EVIDENCE_PENDING' });
+    await add(id, 404, stranger);
+    const added = await add(id);
+    expect(added).toMatchObject({ stage: 'waiting', evidenceRequest: null });
+    expect(added.evidence).toHaveLength(2);
+    expect(added.events.map(({ action, note }) => [action, note])).toEqual([
+      ['evidence_requested', 'Film the arm again'],
+      ['evidence_added', 'Here it is'],
+    ]);
+
+    await ask(id);
+    await sequelize.query('UPDATE returns.return_request SET evidence_due_at = now() WHERE id = :id', {
+      replacements: { id },
+    });
+    expect(await add(id, 409)).toMatchObject({ reason: 'EVIDENCE_TOO_LATE' });
+    await send('put', `admin/returns/${id}/intake`, admin, 200, { decision: 'REJECTED', note: 'Nothing to see' });
+    expect(await events()).toEqual([
+      'returns.ReturnRequested.v1',
+      'returns.EvidenceRequested.v1',
+      'returns.EvidenceAdded.v1',
+      'returns.EvidenceRequested.v1',
+      'returns.ReturnRejected.v1',
+    ]);
+  });
+
+  it('is opened by the shop after the time on the site, with its code at once', async () => {
+    const late = await sell({ delivered_at: new Date(Date.now() - 90 * 3_600_000), return_window_hours: 24 });
+    const { evidenceIds, ...wish } = await wishFor(late);
+    const open = (status: number, more: object = {}) =>
+      send('post', 'admin/returns', admin, status, { ...wish, note: 'Told us on Zalo', ...more });
+    await open(404, { evidenceIds });
+    await open(400, { note: ' ' });
+    const photo = await addFile('image/webp', admin.userId);
+    const opened = await open(201, { evidenceIds: [photo] });
+    expect(opened).toMatchObject({ stage: 'confirmed', isOpenedByShop: true, customerNote: 'Told us on Zalo' });
+    expect(opened).toMatchObject({ code: `KN${opened.id}`, evidence: [{ id: photo }], customer: { id: 1 } });
+    await open(400);
+    expect(await send('get', `returns/${opened.id}`, customer, 200)).toMatchObject({ code: `KN${opened.id}` });
+    await offer(opened.id, { outcome: 'repair' });
+    await answer(opened.id, 'accepted');
+
+    await open(409, await wishFor(await sell({ status: 'SHIPPED', delivered_at: null }), []));
+    expect(await open(409, await wishFor(await sell({ user_id: null }), []))).toMatchObject({
+      reason: 'ORDER_WITHOUT_ACCOUNT',
+    });
+  });
+
+  it('is found by its code or its order, and by whose turn it is', async () => {
+    await sequelize.query('TRUNCATE returns.return_request, returns.return_event CASCADE');
+    const order = await sell();
+    const waiting = await askReturn(order);
+    const asked = await askReturn();
+    await ask(asked.id);
+    const offered = await openReturn();
+    await offer(offered.id, { outcome: 'repair' });
+    const settled = await openReturn();
+    await offer(settled.id, { outcome: 'repair' });
+    await answer(settled.id, 'accepted');
+    expect(await list('turn=shop')).toEqual([
+      [settled.id, 'accepted'],
+      [waiting.id, 'waiting'],
+    ]);
+    await fulfill(settled.id, { isHandoverVerified: true });
+    expect(await list('turn=shop')).toEqual([[waiting.id, 'waiting']]);
+    expect(await list('turn=customer')).toEqual([
+      [offered.id, 'offered'],
+      [asked.id, 'evidence'],
+    ]);
+    expect(await list('turn=nobody')).toEqual([[settled.id, 'resolved']]);
+    expect((await list('')).map(([id]) => id)).toEqual([waiting.id, offered.id, asked.id, settled.id]);
+    expect(await list(`q=kn${settled.id}`)).toEqual([[settled.id, 'resolved']]);
+    expect(await list(`q=MU${order.id}`)).toEqual([[waiting.id, 'waiting']]);
+    expect(await list(`q=%23${waiting.id}`)).toContainEqual([waiting.id, 'waiting']);
+    expect(await list('q=Gundam')).toEqual([]);
+    expect(await list('q=9999999999')).toEqual([]);
+  });
+});
+
 describe('the goods', () => {
   const receive = (id: number, lineId: number, more: object = {}, status = 200) =>
     send('put', `admin/returns/${id}/intake`, admin, status, {
@@ -289,6 +408,7 @@ describe('a replacement', () => {
     expect(await shelf()).toEqual({ stock: 1, sold: 4 });
     expect(await events()).toEqual([
       'returns.ReturnRequested.v1',
+      'returns.ComplaintConfirmed.v1',
       'returns.SupportOffered.v1',
       'returns.SupportAnswered.v1',
       'returns.SupportCompleted.v1',
@@ -329,6 +449,7 @@ describe('money that goes back', () => {
     ]);
     expect(await events()).toEqual([
       'returns.ReturnRequested.v1',
+      'returns.ComplaintConfirmed.v1',
       'returns.SupportOffered.v1',
       'returns.SupportAnswered.v1',
       'returns.SaleRefunded.v1',

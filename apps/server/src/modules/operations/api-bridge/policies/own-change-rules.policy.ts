@@ -39,6 +39,7 @@ export const OWN_CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   'Reservation.pay': { sentence: 'Mở mã QR để trả số tiền này cho lần giữ hàng' },
   'Reservation.requestDelivery': { sentence: 'Yêu cầu nhận hàng đã giữ' },
   'Reservation.requestRefund': { sentence: 'Yêu cầu shop trả lại tiền giữ hàng vào tài khoản này' },
+  'Return.addEvidence': { sentence: 'Gửi thêm bằng chứng shop hỏi cho khiếu nại' },
   'Return.answer': { sentence: 'Đồng ý hoặc từ chối cách giải quyết đơn trả hàng của shop' },
   'Reviews.post': {
     sentence: 'Đăng đánh giá, mọi người đều đọc được',

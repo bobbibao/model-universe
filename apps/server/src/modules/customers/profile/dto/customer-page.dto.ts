@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { personal } from '#platform/http/personal.js';
 import { HOLD_STATUSES } from '../../../sales/reservations/index.js';
+import { RETURN_STAGES } from '../../../sales/returns/index.js';
 import { CONTACT_SOURCES } from '../policies/contact-book.policy.js';
 
 const id = z.int();
@@ -93,7 +94,7 @@ export const customerPageResponseSchema = z.object({
     }),
   ),
   returns: z.array(
-    z.object({ id, orderId: id, status: z.enum(['REQUESTED', 'RECEIVED', 'REJECTED']), createdAt: time }),
+    z.object({ id, orderId: id, code: z.string().nullable(), stage: z.enum(RETURN_STAGES), createdAt: time }),
   ),
   messages: z.array(
     z.object({ id, message: personal(z.string()), status: z.enum(['NEW', 'HANDLED']), createdAt: time }),

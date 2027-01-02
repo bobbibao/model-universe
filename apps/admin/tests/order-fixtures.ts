@@ -72,6 +72,7 @@ export const refundPage = (refund: Refund, values: Partial<RefundPage> = {}): Re
 export const returnOf = (values: Partial<ReturnCase> = {}): ReturnCase => ({
   ...{ id: 5, orderId: 21, status: 'REQUESTED', customerNote: 'Hộp bị móp', adminNote: null, receivedAt: null },
   ...{ processedAt: null, resolutionVersion: 0, resolutionStatus: null, resolutionTerms: null, createdAt: AT },
+  ...{ code: 'KN5', stage: 'confirmed', confirmedAt: AT, isOpenedByShop: false, evidenceRequest: null },
   lines: [
     {
       ...{ id: 9, orderItemId: 1, productId: 3, productName: 'HG Aerial', imageUrl: '/uploads/a.webp', quantity: 1 },

@@ -18,5 +18,10 @@ export class ReturnRequestModel extends Model {
   @Column(DataType.JSONB) declare resolutionTerms: ISupportTerms | null;
   @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
   declare resolutionInventoryAllocated: boolean;
+  @Column(DataType.DATE) declare confirmedAt: Date | null;
+  @Column(DataType.INTEGER) declare confirmedByUserId: number | null;
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false }) declare isOpenedByShop: boolean;
+  @Column(DataType.TEXT) declare evidenceNote: string | null;
+  @Column(DataType.DATE) declare evidenceDueAt: Date | null;
   @HasMany(() => ReturnItemModel, 'returnRequestId') declare items: ReturnItemModel[];
 }

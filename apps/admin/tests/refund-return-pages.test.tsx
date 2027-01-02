@@ -436,18 +436,21 @@ describe('the list of refunds', () => {
 });
 
 describe('the returns', () => {
+  const undecided = (values: Parameters<typeof returnOf>[0] = {}) =>
+    returnOf({ code: null, stage: 'waiting', confirmedAt: null, resolutionStatus: 'pending', ...values });
+
   it('lists those that wait, and all of them when asked', async () => {
     const { sentTo, user, address } = openPage('/returns', {
       'GET returns': () => ({ body: { items: [returnOf()], page: 1, perPage: 20, total: 1 } }),
     });
-    const returnLink = await screen.findByRole('link', { name: '#5' });
+    const returnLink = await screen.findByRole('link', { name: 'KN5' });
     expect(returnLink).toHaveAttribute('href', '/returns/5');
     expect(returnLink.parentElement).toHaveClass('max-sm:min-h-11');
     expect(returnLink.parentElement).not.toHaveClass('min-h-11');
     const orderLink = screen.getByRole('link', { name: 'MU21' });
     expect(orderLink).toHaveClass('max-sm:min-h-11');
     expect(orderLink).not.toHaveClass('min-h-11');
-    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=10&status=REQUESTED');
+    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=10&turn=shop');
     await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
     await user.click(await screen.findByRole('option', { name: 'Tất cả trạng thái' }));
     await waitFor(() => {
@@ -465,7 +468,7 @@ describe('the returns', () => {
         return { body: { items: [returnOf()], page: 1, perPage: 10, total: 1 } };
       },
     });
-    expect(await screen.findByRole('link', { name: '#5' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'KN5' })).toBeInTheDocument();
     await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
     await user.click(await screen.findByRole('option', { name: 'Tất cả trạng thái' }));
     const alert = await screen.findByRole('alert');
@@ -497,18 +500,113 @@ describe('the returns', () => {
 
   it('refuses a return only with a reason', async () => {
     const { sentTo, user } = openPage('/returns/5', {
-      'GET returns/5': () => ({ body: returnOf() }),
+      'GET returns/5': () => ({ body: undecided() }),
       'PUT returns/5/intake': () => ({ body: returnOf({ status: 'REJECTED' }) }),
     });
-    const refuse = await screen.findByRole('button', { name: 'Từ chối yêu cầu' });
+    const refuse = await screen.findByRole('button', { name: 'Từ chối khiếu nại' });
     await user.click(refuse);
-    expect(screen.getByText('Ghi rõ lý do từ chối.')).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/^Thông tin kiểm tra/), 'Video không thấy lỗi');
+    expect(screen.getByText('Ghi điều khách cần biết.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Lời nhắn cho khách/), 'Video không thấy lỗi');
     await user.click(refuse);
     await user.click(await screen.findByRole('button', { name: 'Từ chối' }));
     await waitFor(() => {
       expect(sentTo('PUT returns/5/intake')[0]?.body).toEqual({ decision: 'REJECTED', note: 'Video không thấy lỗi' });
     });
+  });
+
+  it('confirms a complaint before anything can be offered or taken in', async () => {
+    let current = undecided();
+    const { sentTo, user } = openPage('/returns/5', {
+      'GET returns/5': () => ({ body: current }),
+      'POST returns/5/confirmation': () => {
+        current = returnOf({ resolutionStatus: 'pending' });
+        return { body: current };
+      },
+    });
+    const confirm = await screen.findByRole('button', { name: 'Xác nhận khiếu nại' });
+    expect(screen.getByRole('heading', { name: 'Yêu cầu #5' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gửi phương án' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ghi nhận đã nhận hàng' })).not.toBeInTheDocument();
+    await user.click(confirm);
+    expect(await screen.findByRole('heading', { name: 'Khiếu nại KN5' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gửi phương án' })).toBeInTheDocument();
+    expect(sentTo('POST returns/5/confirmation')).toHaveLength(1);
+  });
+
+  it('asks for more evidence in words, and does not refuse while the customer has time', async () => {
+    let current = undecided();
+    const { sentTo, user } = openPage('/returns/5', {
+      'GET returns/5': () => ({ body: current }),
+      'POST returns/5/evidence-request': () => {
+        const evidenceRequest = { note: 'Quay lại khớp vai', dueAt: '2026-12-25T03:00:00.000Z' };
+        current = undecided({ stage: 'evidence', evidenceRequest });
+        return { body: current };
+      },
+    });
+    const ask = await screen.findByRole('button', { name: 'Hỏi thêm bằng chứng' });
+    await user.click(ask);
+    expect(screen.getByText('Ghi điều khách cần biết.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Lời nhắn cho khách/), 'Quay lại khớp vai');
+    await user.click(ask);
+    expect(await screen.findByText('Đã hỏi: Quay lại khớp vai')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Từ chối khiếu nại' })).not.toBeInTheDocument();
+    expect(sentTo('POST returns/5/evidence-request')[0]?.body).toEqual({ note: 'Quay lại khớp vai' });
+  });
+
+  it('finds a complaint by its code, wherever it is', async () => {
+    const { sentTo, user, address } = openPage('/returns', {
+      'GET returns': () => ({ body: { items: [returnOf()], page: 1, perPage: 10, total: 1 } }),
+    });
+    await user.type(await screen.findByPlaceholderText(/^Tìm mã khiếu nại/), 'KN5');
+    await waitFor(() => {
+      expect(sentTo('GET returns').at(-1)?.search).toBe('?page=1&perPage=10&q=KN5');
+    });
+    expect(address()).toBe('/returns?q=KN5');
+    await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
+    await user.click(await screen.findByRole('option', { name: 'Cần shop xử lý' }));
+    await waitFor(() => {
+      expect(sentTo('GET returns').at(-1)?.search).toBe('?page=1&perPage=10&turn=shop&q=KN5');
+    });
+  });
+
+  it('opens a complaint the customer told the shop elsewhere', async () => {
+    const { sentTo, user, address } = openPage('/returns/new', {
+      'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED', deliveredAt: '2026-12-20T03:00:00.000Z' }) }),
+      'POST returns': () => ({ status: 201, body: returnOf({ isOpenedByShop: true }) }),
+      'GET returns/5': () => ({ body: returnOf({ isOpenedByShop: true }) }),
+    });
+    const code = await screen.findByLabelText(/^Mã đơn/);
+    await user.type(code, 'đơn hôm qua');
+    await user.click(screen.getByRole('button', { name: 'Tìm đơn' }));
+    expect(screen.getByText('Nhập mã đơn, như MU120.')).toBeInTheDocument();
+    await user.clear(code);
+    await user.type(code, 'mu21');
+    await user.click(screen.getByRole('button', { name: 'Tìm đơn' }));
+
+    const open = await screen.findByRole('button', { name: 'Mở và xác nhận khiếu nại' });
+    await user.click(open);
+    expect(screen.getByText('Chọn ít nhất một sản phẩm.')).toBeInTheDocument();
+    expect(screen.getByText('Ghi nội dung khách đã báo.')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: /^Số lượng khiếu nại/ }));
+    await user.click(await screen.findByRole('option', { name: '1' }));
+    await user.click(screen.getByRole('combobox', { name: /^Lý do/ }));
+    await user.click(await screen.findByRole('option', { name: 'Thiếu phụ kiện đã cam kết' }));
+    await user.type(screen.getByLabelText(/^Nội dung khiếu nại/), 'Zalo: thiếu tay cầm');
+    await user.click(open);
+    await waitFor(() => {
+      expect(address()).toBe('/returns/5');
+    });
+    expect(sentTo('POST returns')[0]?.body).toEqual({
+      ...{ orderId: 21, note: 'Zalo: thiếu tay cầm', evidenceIds: [] },
+      lines: [{ orderItemId: 1, quantity: 1, reason: 'missing_accessories' }],
+    });
+    expect(await screen.findByText(/^Khách báo, shop ghi lại/)).toBeInTheDocument();
+  });
+
+  it('opens none for an order that is not there yet', async () => {
+    openPage('/returns/new?order=21', { 'GET orders/21': () => ({ body: orderOf({ status: 'SHIPPED' }) }) });
+    expect(await screen.findByText(/chưa giao xong nên chưa mở khiếu nại được/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mở và xác nhận khiếu nại' })).not.toBeInTheDocument();
   });
 
   it('offers another model against the version on the screen', async () => {

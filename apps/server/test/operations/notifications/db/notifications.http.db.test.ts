@@ -402,6 +402,22 @@ describe('the admin site', () => {
     expect(settled.body).toMatchObject({ items: [{ resolvedByUserId: null }, { resolvedByUserId: null }] });
   });
 
+  it('keeps an alert about new evidence until the shop answers the complaint', async () => {
+    const { id: orderId } = await addOrder(sequelize, [], { user_id: 1 });
+    const id = await insertRow(sequelize, 'returns.return_request', {
+      ...{ order_id: orderId, user_id: 1, resolution_status: 'pending' },
+      ...{ created_at: new Date(), updated_at: new Date() },
+    });
+    for (const step of ['requested', 'evidence:1'])
+      await alert({ kind: 'return_requested', orderId, dedupeKey: `return:${id}:${step}` });
+    const openAfter = async (change: string) => {
+      await sequelize.query(`UPDATE returns.return_request SET ${change} WHERE id = ${id}`);
+      return (await items('admin/notifications/alerts?status=open')).length;
+    };
+    expect(await openAfter('confirmed_at = now()')).toBe(2);
+    expect(await openAfter(`resolution_status = 'offered'`)).toBe(0);
+  });
+
   it('keeps the alert about a cancelled order until all of its money went back', async () => {
     const order = { status: 'CANCELLED', prepaid_vnd: 500_000, cancellation_fee_vnd: 50_000 };
     const { id: orderId } = await addOrder(sequelize, [], order);

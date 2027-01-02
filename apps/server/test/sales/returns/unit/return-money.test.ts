@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  assertReturnPossible,
+  assertGoodsLeft,
+  assertReportable,
   type ISale,
   paidForUnits,
   paidPerLine,
@@ -89,15 +90,28 @@ describe('the window', () => {
     const wanted = (quantity: number) => [{ orderItemId: 1, quantity, reason: 'other' as const }];
     const requested = new Map([[1, 2]]);
     expect(() => {
-      assertReturnPossible(sale, requested, wanted(1), now);
+      assertGoodsLeft(sale, requested, wanted(1));
     }).not.toThrow();
     expect(() => {
-      assertReturnPossible(sale, requested, wanted(2), now);
+      assertGoodsLeft(sale, requested, wanted(2));
     }).toThrow('at most 1');
     expect(() => {
-      assertReturnPossible(sale, new Map(), [...wanted(1), ...wanted(1)], now);
+      assertGoodsLeft(sale, new Map(), [...wanted(1), ...wanted(1)]);
     }).toThrow('once');
   });
+});
+
+it('is open to the shop after the time of the customer, but never before the delivery', () => {
+  const late = new Date((returnDeadline(sale)?.getTime() ?? 0) + 1);
+  expect(() => {
+    assertReportable(sale, late);
+  }).toThrow('Write to the shop');
+  expect(() => {
+    assertReportable(sale, late, true);
+  }).not.toThrow();
+  expect(() => {
+    assertReportable({ ...sale, status: 'SHIPPED' }, late, true);
+  }).toThrow('Only delivered');
 });
 
 describe('a refund of a sale', () => {

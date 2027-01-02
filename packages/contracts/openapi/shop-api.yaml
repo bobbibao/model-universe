@@ -53368,13 +53368,19 @@ paths:
             minimum: 1
             type: integer
         - in: query
-          name: status
+          name: turn
           required: false
           schema:
             enum:
-              - REQUESTED
-              - RECEIVED
-              - REJECTED
+              - shop
+              - customer
+              - nobody
+            type: string
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 50
             type: string
       responses:
         "200":
@@ -53389,6 +53395,14 @@ paths:
                       properties:
                         adminNote:
                           nullable: true
+                          type: string
+                        code:
+                          nullable: true
+                          type: string
+                        confirmedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                           type: string
                         createdAt:
                           format: date-time
@@ -53422,10 +53436,26 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        evidenceRequest:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            dueAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            note:
+                              type: string
+                          required:
+                            - note
+                            - dueAt
+                          type: object
                         id:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        isOpenedByShop:
+                          type: boolean
                         lines:
                           items:
                             additionalProperties: false
@@ -53596,6 +53626,17 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        stage:
+                          enum:
+                            - waiting
+                            - evidence
+                            - confirmed
+                            - offered
+                            - revise
+                            - accepted
+                            - resolved
+                            - rejected
+                          type: string
                         status:
                           enum:
                             - REQUESTED
@@ -53604,6 +53645,8 @@ paths:
                           type: string
                       required:
                         - id
+                        - code
+                        - stage
                         - orderId
                         - status
                         - customerNote
@@ -53613,6 +53656,9 @@ paths:
                         - resolutionVersion
                         - resolutionStatus
                         - resolutionTerms
+                        - confirmedAt
+                        - isOpenedByShop
+                        - evidenceRequest
                         - createdAt
                         - lines
                         - customer
@@ -53649,19 +53695,68 @@ paths:
       tags:
         - returns
       x-permission: returns:read
-  /api/v1/admin/returns/{returnId}:
-    get:
-      operationId: AdminReturnController_get_v1
-      parameters:
-        - in: path
-          name: returnId
-          required: true
-          schema:
-            maximum: 2147483647
-            minimum: 1
-            type: integer
+    post:
+      operationId: AdminReturnController_open_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                evidenceIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 12
+                  type: array
+                lines:
+                  items:
+                    properties:
+                      orderItemId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                      reason:
+                        enum:
+                          - defective
+                          - not_as_described
+                          - changed_mind
+                          - other
+                          - wrong_item
+                          - missing_accessories
+                          - undisclosed_defect
+                          - shipping_damage
+                        type: string
+                    required:
+                      - orderItemId
+                      - quantity
+                      - reason
+                    type: object
+                  maxItems: 100
+                  minItems: 1
+                  type: array
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                orderId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+              required:
+                - orderId
+                - lines
+                - note
+              type: object
+        required: true
       responses:
-        "200":
+        "201":
           content:
             application/json:
               schema:
@@ -53669,6 +53764,14 @@ paths:
                 properties:
                   adminNote:
                     nullable: true
+                    type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
                   createdAt:
                     format: date-time
@@ -53708,6 +53811,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -53768,10 +53874,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -53992,6 +54114,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -54000,6 +54133,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -54009,6 +54144,433 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Write down a complaint the customer told the shop elsewhere; it is confirmed at once
+      tags:
+        - returns
+      x-permission: returns:manage
+  /api/v1/admin/returns/{returnId}:
+    get:
+      operationId: AdminReturnController_get_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                        x-personal: true
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                        x-personal: true
+                      phone:
+                        nullable: true
+                        type: string
+                        x-personal: true
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                          x-personal: true
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isOpenedByShop:
+                    type: boolean
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - code
+                  - stage
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -54030,6 +54592,867 @@ paths:
       tags:
         - returns
       x-permission: returns:read
+  /api/v1/admin/returns/{returnId}/confirmation:
+    post:
+      operationId: AdminReturnController_confirm_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                        x-personal: true
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                        x-personal: true
+                      phone:
+                        nullable: true
+                        type: string
+                        x-personal: true
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                          x-personal: true
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isOpenedByShop:
+                    type: boolean
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - code
+                  - stage
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Agree that something is wrong; the customer gets the code of the complaint
+      tags:
+        - returns
+      x-permission: returns:manage
+  /api/v1/admin/returns/{returnId}/evidence-request:
+    post:
+      operationId: AdminReturnController_askForEvidence_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - note
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                        x-personal: true
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                        x-personal: true
+                      phone:
+                        nullable: true
+                        type: string
+                        x-personal: true
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                          x-personal: true
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isOpenedByShop:
+                    type: boolean
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - code
+                  - stage
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Ask the customer for more evidence, with a day to send it
+      tags:
+        - returns
+      x-permission: returns:manage
   /api/v1/admin/returns/{returnId}/intake:
     put:
       operationId: AdminReturnController_review_v1
@@ -54108,6 +55531,14 @@ paths:
                   adminNote:
                     nullable: true
                     type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -54146,6 +55577,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -54206,10 +55640,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -54430,6 +55880,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -54438,6 +55899,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -54447,6 +55910,9 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -54496,6 +55962,14 @@ paths:
                   adminNote:
                     nullable: true
                     type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -54534,6 +56008,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -54594,10 +56071,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -54818,6 +56311,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -54826,6 +56330,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -54835,6 +56341,9 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -54955,6 +56464,14 @@ paths:
                   adminNote:
                     nullable: true
                     type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -54993,6 +56510,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -55053,10 +56573,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -55277,6 +56813,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -55285,6 +56832,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -55294,6 +56843,9 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -55365,6 +56917,14 @@ paths:
                   adminNote:
                     nullable: true
                     type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -55403,6 +56963,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -55463,10 +57026,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -55687,6 +57266,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -55695,6 +57285,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -55704,6 +57296,9 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -59909,6 +61504,9 @@ paths:
                     items:
                       additionalProperties: false
                       properties:
+                        code:
+                          nullable: true
+                          type: string
                         createdAt:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -59921,16 +61519,22 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
-                        status:
+                        stage:
                           enum:
-                            - REQUESTED
-                            - RECEIVED
-                            - REJECTED
+                            - waiting
+                            - evidence
+                            - confirmed
+                            - offered
+                            - revise
+                            - accepted
+                            - resolved
+                            - rejected
                           type: string
                       required:
                         - id
                         - orderId
-                        - status
+                        - code
+                        - stage
                         - createdAt
                       type: object
                     type: array
@@ -85687,6 +87291,14 @@ paths:
                   adminNote:
                     nullable: true
                     type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -85701,6 +87313,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -85761,10 +87376,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -85935,6 +87566,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -85943,6 +87585,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -85952,6 +87596,9 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -86023,6 +87670,14 @@ paths:
                         adminNote:
                           nullable: true
                           type: string
+                        code:
+                          nullable: true
+                          type: string
+                        confirmedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
                         createdAt:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -86031,10 +87686,26 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        evidenceRequest:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            dueAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            note:
+                              type: string
+                          required:
+                            - note
+                            - dueAt
+                          type: object
                         id:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        isOpenedByShop:
+                          type: boolean
                         lines:
                           items:
                             additionalProperties: false
@@ -86205,6 +87876,17 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        stage:
+                          enum:
+                            - waiting
+                            - evidence
+                            - confirmed
+                            - offered
+                            - revise
+                            - accepted
+                            - resolved
+                            - rejected
+                          type: string
                         status:
                           enum:
                             - REQUESTED
@@ -86213,6 +87895,8 @@ paths:
                           type: string
                       required:
                         - id
+                        - code
+                        - stage
                         - orderId
                         - status
                         - customerNote
@@ -86222,6 +87906,9 @@ paths:
                         - resolutionVersion
                         - resolutionStatus
                         - resolutionTerms
+                        - confirmedAt
+                        - isOpenedByShop
+                        - evidenceRequest
                         - createdAt
                         - lines
                       type: object
@@ -86266,6 +87953,14 @@ paths:
                   adminNote:
                     nullable: true
                     type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -86280,6 +87975,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -86340,10 +88038,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -86514,6 +88228,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -86522,6 +88247,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -86531,6 +88258,9 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -86593,6 +88323,14 @@ paths:
                   adminNote:
                     nullable: true
                     type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -86607,6 +88345,9 @@ paths:
                       properties:
                         action:
                           enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
                             - offered
                             - accepted
                             - rejected
@@ -86667,10 +88408,26 @@ paths:
                         - mimeType
                       type: object
                     type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
                   id:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isOpenedByShop:
+                    type: boolean
                   lines:
                     items:
                       additionalProperties: false
@@ -86841,6 +88598,17 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
                   status:
                     enum:
                       - REQUESTED
@@ -86849,6 +88617,8 @@ paths:
                     type: string
                 required:
                   - id
+                  - code
+                  - stage
                   - orderId
                   - status
                   - customerNote
@@ -86858,6 +88628,9 @@ paths:
                   - resolutionVersion
                   - resolutionStatus
                   - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
                   - createdAt
                   - lines
                   - evidence
@@ -86874,6 +88647,374 @@ paths:
         - access_token: []
         - __Host-mu_admin: []
       summary: Accept the offer of the shop, or ask for another one
+      tags:
+        - returns
+  /api/v1/returns/{returnId}/evidence:
+    post:
+      operationId: ReturnController_addEvidence_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                evidenceIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 12
+                  minItems: 1
+                  type: array
+                note:
+                  maxLength: 1000
+                  nullable: true
+                  type: string
+              required:
+                - evidenceIds
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  code:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customerNote:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - confirmed
+                            - evidence_requested
+                            - evidence_added
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                          x-personal: true
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  evidenceRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      dueAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      note:
+                        type: string
+                    required:
+                      - note
+                      - dueAt
+                    type: object
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isOpenedByShop:
+                    type: boolean
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stage:
+                    enum:
+                      - waiting
+                      - evidence
+                      - confirmed
+                      - offered
+                      - revise
+                      - accepted
+                      - resolved
+                      - rejected
+                    type: string
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - code
+                  - stage
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - confirmedAt
+                  - isOpenedByShop
+                  - evidenceRequest
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Send the photos or videos the shop still wants to see
       tags:
         - returns
   /api/v1/reviews:

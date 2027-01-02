@@ -135,9 +135,10 @@ test('a visitor signs up, buys and pays; the shop sends it; the customer reviews
   await expect(page.getByRole('main')).toContainText(title);
 });
 
-test('a customer sends a model back; the shop looks at it and pays the money back', async ({ page, desk }, {
-  project,
-}) => {
+test('a customer complains; the shop confirms it, takes the model back and pays the money back', async ({
+  page,
+  desk,
+}, { project }) => {
   test.setTimeout(180_000);
   const shop = await shopWith(customerOf(project.name));
   const orderId = await placePaidOrder(shop, customerOf(project.name), 'returned');
@@ -145,8 +146,7 @@ test('a customer sends a model back; the shop looks at it and pays the money bac
   await signIn(page, project.name);
   await open(page, '/vi/order-history');
   const order = orderCard(page, orderId);
-  await order.getByRole('button', { name: 'Xem chi tiết' }).click();
-  await order.getByRole('button', { name: 'Gửi yêu cầu hỗ trợ' }).click();
+  await order.getByRole('button', { name: 'Khiếu nại' }).click();
   const form = page.getByRole('dialog');
   await form.getByLabel(/^Số lượng/).selectOption('1');
   await form.getByLabel('Lý do').selectOption({ label: 'Hư hỏng khi vận chuyển' });
@@ -156,9 +156,9 @@ test('a customer sends a model back; the shop looks at it and pays the money bac
   await expect(form).toContainText(video().name);
   await form.getByRole('button', { name: 'Gửi', exact: true }).click();
   await expect(form).toBeHidden();
-  await expect(order.getByText('Trả hàng: chờ shop kiểm tra')).toBeVisible();
+  await expect(order.getByText('Khiếu nại: chờ shop kiểm tra')).toBeVisible();
 
-  await open(desk, `/admin/returns?q=${orderId}`);
+  await open(desk, `/admin/returns?q=MU${orderId}`);
   await desk
     .getByRole('row')
     .filter({ hasText: `MU${orderId}` })
@@ -167,9 +167,11 @@ test('a customer sends a model back; the shop looks at it and pays the money bac
     .click();
   await expect(desk).toHaveURL(/\/admin\/returns\/\d+$/);
   const work = desk.getByRole('main');
+  await work.getByRole('button', { name: 'Xác nhận khiếu nại' }).click();
+  await expect(work.getByRole('heading', { name: /^Khiếu nại KN\d+$/ })).toBeVisible();
   await choose(desk, 'Tình trạng thực nhận', 'Đã mở hộp, có thể bán');
   await work.getByRole('button', { name: 'Ghi nhận đã nhận hàng' }).click();
-  await expect(work.getByText('Đã nhận hàng', { exact: true }).first()).toBeVisible();
+  await expect(work.getByText(/^Đã mở hộp, có thể bán/)).toBeVisible();
   await choose(desk, 'Phương án xử lý', 'Hoàn toàn bộ tiền hàng của đơn');
   await work.getByLabel(/^Nội dung gửi khách/).fill('Shop hoàn tiền mô hình bị hỏng khi vận chuyển');
   await work.getByRole('button', { name: 'Gửi phương án' }).click();
@@ -177,6 +179,7 @@ test('a customer sends a model back; the shop looks at it and pays the money bac
   await page.reload();
   await order.getByRole('button', { name: 'Xem chi tiết' }).click();
   await order.locator('.order-card-detail').getByRole('button', { name: 'Xem chi tiết' }).click();
+  await expect(order).toContainText(/Khiếu nại KN\d+/);
   await expect(order).toContainText('Shop hoàn tiền mô hình');
   await order.getByRole('button', { name: 'Đồng ý đúng phương án này' }).click();
   await expect(order.getByText('Đã đồng ý, chờ thực hiện').first()).toBeVisible();
@@ -190,7 +193,7 @@ test('a customer sends a model back; the shop looks at it and pays the money bac
   await desk.getByRole('alertdialog').getByRole('button', { name: 'Nhập lại vào kho' }).click();
   await expect(work.getByText(/^Đã nhập lại kho/)).toBeVisible();
   await page.reload();
-  await expect(order.getByText('Trả hàng: đã xử lý xong')).toBeVisible();
+  await expect(order.getByText('Khiếu nại: đã xử lý xong')).toBeVisible();
 });
 
 test('a hold with a deposit becomes an order', async ({ page, desk }, { project }) => {

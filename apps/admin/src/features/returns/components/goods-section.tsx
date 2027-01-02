@@ -6,6 +6,7 @@ import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { focusWhenLost, useReturnFocus } from '../../../lib/focus/focus-management';
 import { useWrite } from '../../../hooks/use-write';
 import {
+  caseName,
   CONDITION_LABELS,
   REASON_LABELS,
   type ReceivedCondition,
@@ -158,7 +159,7 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
           Ghi nhận đã nhận hàng
         </Button>
         <Button variant="ghost" className="text-danger" disabled={isBusy} onClick={askToReject}>
-          Từ chối yêu cầu
+          Từ chối khiếu nại
         </Button>
       </div>
       {isRejecting ? (
@@ -166,7 +167,7 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
           isOpen
           onOpenChange={setIsRejecting}
           tone="danger"
-          title={`Từ chối yêu cầu #${id}?`}
+          title={`Từ chối khiếu nại ${caseName(value)}?`}
           description="Khách nhận được lý do đã ghi."
           confirmLabel="Từ chối"
           cancelLabel="Quay lại"
@@ -201,8 +202,8 @@ export const GoodsSection = ({ value, canManage, onChanged }: IGoodsProps & { re
   };
 
   return (
-    <FormPageSection ref={section} title="Hàng khách gửi lại">
-      {canManage && value.status === 'REQUESTED' ? (
+    <FormPageSection ref={section} title="Hàng khách khiếu nại">
+      {canManage && value.code !== null && value.status === 'REQUESTED' && value.stage !== 'resolved' ? (
         <Intake value={value} onChanged={handleChanged} />
       ) : (
         <ul className="tiles text-sm">

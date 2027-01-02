@@ -1,4 +1,5 @@
 import { ConflictError, InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
+import { evidenceDeadline, isAwaitingEvidence, isConfirmed } from './complaint.policy.js';
 
 export const RETURN_STATUSES = ['REQUESTED', 'RECEIVED', 'REJECTED'] as const;
 export const RETURN_REASONS = [
@@ -63,6 +64,12 @@ export interface ISupportTerms {
   readonly replacement?: IReplacement | null;
 }
 
+export interface IEvidenceRequest {
+  readonly note: string;
+  /** Until then the customer may answer, and the shop may not reject. */
+  readonly dueAt: Date;
+}
+
 export interface IReturnProps {
   readonly id: number;
   readonly orderId: number;
@@ -80,6 +87,13 @@ export interface IReturnProps {
   readonly resolutionTerms: ISupportTerms | null;
   /** The replacement left the shelf when the customer accepted. */
   readonly isReplacementReserved: boolean;
+  /** The shop agreed that something is wrong. It promises no money yet. */
+  readonly confirmedAt: Date | null;
+  readonly confirmedByUserId: number | null;
+  /** An admin wrote down what the customer told the shop elsewhere. */
+  readonly isOpenedByShop: boolean;
+  /** What the shop still wants to see; `null` once the customer sent it or the shop agreed. */
+  readonly evidenceRequest: IEvidenceRequest | null;
   readonly createdAt: Date;
   readonly lines: readonly IReturnLine[];
 }
@@ -108,6 +122,36 @@ export class ReturnRequest {
     return this.current;
   }
 
+  /** The shop agrees that something is wrong: now there is a code, and an offer can follow. */
+  confirm(adminUserId: number, now: Date): void {
+    this.assertWaiting();
+    if (isConfirmed(this.current))
+      throw new ConflictError('The complaint was confirmed already.', { reason: 'ALREADY_CONFIRMED' });
+    this.change({ confirmedAt: now, confirmedByUserId: adminUserId, evidenceRequest: null });
+  }
+
+  /** What the customer sent does not show enough. Asked again, the time starts anew. */
+  askForEvidence(note: string, now: Date): IEvidenceRequest {
+    this.assertWaiting();
+    if (isConfirmed(this.current))
+      throw new ConflictError('The complaint was confirmed already.', { reason: 'ALREADY_CONFIRMED' });
+    const evidenceRequest = { note, dueAt: evidenceDeadline(now) };
+    this.change({ evidenceRequest });
+    return evidenceRequest;
+  }
+
+  /** The customer sent what the shop asked for. */
+  takeEvidence(now: Date): void {
+    const { status, evidenceRequest } = this.current;
+    if (status !== 'REQUESTED' || !evidenceRequest)
+      throw new ConflictError('The shop did not ask for more evidence.', { reason: 'NO_EVIDENCE_REQUEST' });
+    if (now > evidenceRequest.dueAt)
+      throw new ConflictError('The time to send more evidence is over. Write to the shop.', {
+        reason: 'EVIDENCE_TOO_LATE',
+      });
+    this.change({ evidenceRequest: null });
+  }
+
   /** The goods arrived. `maxRefunds`: by line, the most the customer can get back. */
   receive(
     findings: readonly IFinding[],
@@ -117,6 +161,7 @@ export class ReturnRequest {
     now: Date,
   ): void {
     this.assertWaiting();
+    this.assertConfirmed();
     const found = new Map(findings.map((finding) => [finding.lineId, finding]));
     if (found.size !== findings.length || found.size !== this.current.lines.length)
       throw new InvalidRequestError('Say once for every line what arrived.');
@@ -137,6 +182,10 @@ export class ReturnRequest {
   reject(adminNote: string, adminUserId: number, now: Date): void {
     this.assertWaiting();
     const { resolutionStatus } = this.current;
+    if (isAwaitingEvidence(this.current, now))
+      throw new ConflictError('The customer still has time to send the evidence the shop asked for.', {
+        reason: 'EVIDENCE_PENDING',
+      });
     if (resolutionStatus === 'accepted' || resolutionStatus === 'resolved')
       throw new ConflictError('The customer accepted an offer, so the shop has to keep it.', {
         reason: 'OFFER_ACCEPTED',
@@ -148,6 +197,7 @@ export class ReturnRequest {
     const { status, resolutionStatus, resolutionVersion } = this.current;
     if (status === 'REJECTED' || resolutionStatus === 'accepted' || resolutionStatus === 'resolved')
       throw new ConflictError('No other offer can be made for this return.', { reason: 'RETURN_CLOSED' });
+    this.assertConfirmed();
     this.change({ resolutionTerms: terms, resolutionStatus: 'offered', resolutionVersion: resolutionVersion + 1 });
   }
 
@@ -195,6 +245,11 @@ export class ReturnRequest {
       lines: this.current.lines.map((other) => (other === line ? { ...line, restockedAt: now } : other)),
     });
     return line;
+  }
+
+  private assertConfirmed(): void {
+    if (!isConfirmed(this.current))
+      throw new ConflictError('Confirm the complaint first.', { reason: 'NOT_CONFIRMED' });
   }
 
   private assertWaiting(): void {

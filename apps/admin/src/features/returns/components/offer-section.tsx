@@ -255,11 +255,34 @@ const FulfillmentForm = ({ value, terms, onChanged }: IOfferProps & { readonly t
 };
 
 const EVENT_LABELS = {
+  confirmed: 'Shop xác nhận khiếu nại',
+  evidence_requested: 'Shop hỏi thêm bằng chứng',
+  evidence_added: 'Khách gửi thêm bằng chứng',
   offered: 'Đề xuất phương án',
   accepted: 'Khách đồng ý',
   rejected: 'Khách yêu cầu sửa phương án',
   resolved: 'Đã hoàn tất',
 } as const;
+
+/** What the shop and the customer did, the oldest first. */
+export const CaseHistory = ({ events }: Pick<ReturnCase, 'events'>) =>
+  events.length > 0 ? (
+    <ul className="space-y-2 border-t border-ivory-line pt-4 text-sm dark:border-strokedark">
+      {events.map(({ id, action, version, note, fulfillment, createdAt }) => (
+        <li key={id} className="wrap-anywhere">
+          <span className="font-medium">
+            {EVENT_LABELS[action]}
+            {version > 0 ? ` · phương án ${version}` : ''}
+          </span>
+          <span className="block text-muted dark:text-bodydark">
+            {[formatDateTime(createdAt), note, fulfillment?.externalReference, fulfillment?.details]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        </li>
+      ))}
+    </ul>
+  ) : null;
 
 /** What the shop offers the customer, what they answered, and how it ended. */
 export const OfferSection = ({ value, canManage, onChanged }: IOfferProps & { readonly canManage: boolean }) => {
@@ -290,22 +313,7 @@ export const OfferSection = ({ value, canManage, onChanged }: IOfferProps & { re
       {canManage && resolutionStatus === 'accepted' && terms ? (
         <FulfillmentForm value={value} terms={terms} onChanged={handleChanged} />
       ) : null}
-      {events.length > 0 ? (
-        <ul className="space-y-2 border-t border-ivory-line pt-4 text-sm dark:border-strokedark">
-          {events.map(({ id, action, version, note, fulfillment, createdAt }) => (
-            <li key={id} className="wrap-anywhere">
-              <span className="font-medium">
-                {EVENT_LABELS[action]} · phương án {version}
-              </span>
-              <span className="block text-muted dark:text-bodydark">
-                {[formatDateTime(createdAt), note, fulfillment?.externalReference, fulfillment?.details]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <CaseHistory events={events} />
     </FormPageSection>
   );
 };

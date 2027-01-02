@@ -4202,7 +4202,8 @@ export interface paths {
         /** Returns, those that wait for the shop first */
         get: operations["AdminReturnController_list_v1"];
         put?: never;
-        post?: never;
+        /** Write down a complaint the customer told the shop elsewhere; it is confirmed at once */
+        post: operations["AdminReturnController_open_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4220,6 +4221,40 @@ export interface paths {
         get: operations["AdminReturnController_get_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{returnId}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agree that something is wrong; the customer gets the code of the complaint */
+        post: operations["AdminReturnController_confirm_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{returnId}/evidence-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the customer for more evidence, with a day to send it */
+        post: operations["AdminReturnController_askForEvidence_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6772,6 +6807,23 @@ export interface paths {
         put?: never;
         /** Accept the offer of the shop, or ask for another one */
         post: operations["ReturnController_answer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/{returnId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the photos or videos the shop still wants to see */
+        post: operations["ReturnController_addEvidence_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -27579,7 +27631,8 @@ export interface operations {
             query?: {
                 page?: number;
                 perPage?: number;
-                status?: "REQUESTED" | "RECEIVED" | "REJECTED";
+                turn?: "shop" | "customer" | "nobody";
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -27595,6 +27648,9 @@ export interface operations {
                     "application/json": {
                         items: {
                             adminNote: string | null;
+                            code: string | null;
+                            /** Format: date-time */
+                            confirmedAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
                             customer: {
@@ -27604,7 +27660,13 @@ export interface operations {
                                 phone: string | null;
                             } | null;
                             customerNote: string | null;
+                            evidenceRequest: {
+                                /** Format: date-time */
+                                dueAt: string;
+                                note: string;
+                            } | null;
                             id: number;
+                            isOpenedByShop: boolean;
                             lines: {
                                 /** @enum {string|null} */
                                 condition: "new" | "open_box" | "damaged" | null;
@@ -27649,6 +27711,8 @@ export interface operations {
                             } | null;
                             resolutionVersion: number;
                             /** @enum {string} */
+                            stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                            /** @enum {string} */
                             status: "REQUESTED" | "RECEIVED" | "REJECTED";
                         }[];
                         page: number;
@@ -27668,24 +27732,40 @@ export interface operations {
             };
         };
     };
-    AdminReturnController_get_v1: {
+    AdminReturnController_open_v1: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                returnId: number;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    evidenceIds?: number[];
+                    lines: {
+                        orderItemId: number;
+                        quantity: number;
+                        /** @enum {string} */
+                        reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                    }[];
+                    note: string;
+                    orderId: number;
+                };
+            };
+        };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customer: {
@@ -27697,7 +27777,7 @@ export interface operations {
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -27713,7 +27793,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -27771,6 +27857,404 @@ export interface operations {
                             } | null;
                         } | null;
                         resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
+                        id: number;
+                        isOpenedByShop: boolean;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_confirm_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
+                        id: number;
+                        isOpenedByShop: boolean;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_askForEvidence_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
+                        id: number;
+                        isOpenedByShop: boolean;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
                         /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
@@ -27823,6 +28307,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customer: {
@@ -27834,7 +28321,7 @@ export interface operations {
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -27850,7 +28337,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -27909,6 +28402,8 @@ export interface operations {
                         } | null;
                         resolutionVersion: number;
                         /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
                 };
@@ -27943,6 +28438,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customer: {
@@ -27954,7 +28452,7 @@ export interface operations {
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -27970,7 +28468,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -28028,6 +28532,8 @@ export interface operations {
                             } | null;
                         } | null;
                         resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
                         /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
@@ -28084,6 +28590,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customer: {
@@ -28095,7 +28604,7 @@ export interface operations {
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -28111,7 +28620,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -28170,6 +28685,8 @@ export interface operations {
                         } | null;
                         resolutionVersion: number;
                         /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
                 };
@@ -28215,6 +28732,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customer: {
@@ -28226,7 +28746,7 @@ export interface operations {
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -28242,7 +28762,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -28300,6 +28826,8 @@ export interface operations {
                             } | null;
                         } | null;
                         resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
                         /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
@@ -30106,12 +30634,13 @@ export interface operations {
                             value: string;
                         }[];
                         returns: {
+                            code: string | null;
                             /** Format: date-time */
                             createdAt: string;
                             id: number;
                             orderId: number;
                             /** @enum {string} */
-                            status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                            stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
                         }[];
                         stats: {
                             averageOrderVnd: number | null;
@@ -39818,12 +40347,15 @@ export interface operations {
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -39839,7 +40371,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -39884,6 +40422,8 @@ export interface operations {
                         } | null;
                         resolutionVersion: number;
                         /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
                 };
@@ -39926,10 +40466,19 @@ export interface operations {
                         refusal: "not_delivered" | "window_ended" | null;
                         returns: {
                             adminNote: string | null;
+                            code: string | null;
+                            /** Format: date-time */
+                            confirmedAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
                             customerNote: string | null;
+                            evidenceRequest: {
+                                /** Format: date-time */
+                                dueAt: string;
+                                note: string;
+                            } | null;
                             id: number;
+                            isOpenedByShop: boolean;
                             lines: {
                                 /** @enum {string|null} */
                                 condition: "new" | "open_box" | "damaged" | null;
@@ -39974,6 +40523,8 @@ export interface operations {
                             } | null;
                             resolutionVersion: number;
                             /** @enum {string} */
+                            stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                            /** @enum {string} */
                             status: "REQUESTED" | "RECEIVED" | "REJECTED";
                         }[];
                     };
@@ -40008,12 +40559,15 @@ export interface operations {
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -40029,7 +40583,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -40074,6 +40634,8 @@ export interface operations {
                         } | null;
                         resolutionVersion: number;
                         /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
                 };
@@ -40116,12 +40678,15 @@ export interface operations {
                 content: {
                     "application/json": {
                         adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         customerNote: string | null;
                         events: {
                             /** @enum {string} */
-                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
                             /** Format: date-time */
                             createdAt: string;
                             fulfillment: {
@@ -40137,7 +40702,13 @@ export interface operations {
                             mimeType: string;
                             originalName: string;
                         }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
                         id: number;
+                        isOpenedByShop: boolean;
                         lines: {
                             /** @enum {string|null} */
                             condition: "new" | "open_box" | "damaged" | null;
@@ -40181,6 +40752,125 @@ export interface operations {
                             } | null;
                         } | null;
                         resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReturnController_addEvidence_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    evidenceIds: number[];
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        code: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "confirmed" | "evidence_requested" | "evidence_added" | "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        evidenceRequest: {
+                            /** Format: date-time */
+                            dueAt: string;
+                            note: string;
+                        } | null;
+                        id: number;
+                        isOpenedByShop: boolean;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        stage: "waiting" | "evidence" | "confirmed" | "offered" | "revise" | "accepted" | "resolved" | "rejected";
                         /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };

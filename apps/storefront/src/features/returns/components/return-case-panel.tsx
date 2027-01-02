@@ -10,6 +10,9 @@ import type { ReturnCase } from '../utils/return';
 const NOTE_MAX = 1000;
 type Decision = 'accepted' | 'rejected';
 
+/** What happens before the first offer. */
+const WAITING_TEXT = { waiting: 'pending', evidence: 'awaitingEvidence', confirmed: 'confirmed' } as const;
+
 const acceptNoteOf = (terms: ReturnCase['resolutionTerms']) => {
   if (terms?.replacement) return 'acceptNote';
   return terms && terms.refundVnd > 0 ? 'acceptNoteRefund' : 'acceptNoteTerms';
@@ -73,8 +76,13 @@ const Decisions = ({ events }: Pick<ReturnCase, 'events'>) => {
       <ol className="mt-3 space-y-2">
         {events.map(({ id, action, createdAt, version, note }) => (
           <li key={id} className="mu-note">
-            {t(`events.${action}`)} · {dateTime(createdAt)} · {t('version', { version })}
-            {note !== null && <span className="block whitespace-pre-line">{t('reviseNoteShown', { note })}</span>}
+            {t(`events.${action}`)} · {dateTime(createdAt)}
+            {version > 0 && ` · ${t('version', { version })}`}
+            {note !== null && (
+              <span className="block whitespace-pre-line">
+                {t(action === 'rejected' ? 'reviseNoteShown' : 'noteShown', { note })}
+              </span>
+            )}
           </li>
         ))}
       </ol>
@@ -90,6 +98,7 @@ export interface IReturnCasePanelProps {
 /** One return: the offers of the shop and the answers of the customer. */
 export const ReturnCasePanel = ({ returnId, onAnswered }: IReturnCasePanelProps) => {
   const t = useTranslations('supportResolution');
+  const tReturns = useTranslations('returns');
   const tCommon = useTranslations('common');
   const { notify } = useToast();
   const problemText = useAccountProblem();
@@ -128,7 +137,7 @@ export const ReturnCasePanel = ({ returnId, onAnswered }: IReturnCasePanelProps)
       </p>
     );
 
-  const { resolutionTerms: terms, resolutionVersion: version, events } = value;
+  const { stage, resolutionTerms: terms, resolutionVersion: version, events } = value;
   const state = value.resolutionStatus ?? 'pending';
 
   const answer = async (decision: Decision, note: string): Promise<void> => {
@@ -151,9 +160,10 @@ export const ReturnCasePanel = ({ returnId, onAnswered }: IReturnCasePanelProps)
     <section className="mt-5 space-y-4 border-t border-slate-200 pt-5">
       <h4 className="text-xl font-bold">{t(state === 'accepted' || state === 'resolved' ? 'title' : 'outcome')}</h4>
       <p role="status" className="mu-note">
-        {t(`state.${state}`)}
+        {state === 'pending' ? tReturns(`stage.${stage}`) : t(`state.${state}`)}
       </p>
-      {terms ? <ReturnTerms terms={terms} version={version} /> : <p className="mu-note">{t('pending')}</p>}
+      {terms && <ReturnTerms terms={terms} version={version} />}
+      {stage in WAITING_TEXT && <p className="mu-note">{t(WAITING_TEXT[stage as keyof typeof WAITING_TEXT])}</p>}
       {state === 'offered' && (
         <AnswerForm
           terms={terms}

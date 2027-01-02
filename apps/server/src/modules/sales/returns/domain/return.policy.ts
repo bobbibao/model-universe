@@ -57,21 +57,24 @@ export interface IWantedReturn {
   readonly reason: ReturnReason;
 }
 
-/** `requested`: by line, the units of earlier returns that were not rejected. */
-export const assertReturnPossible = (
-  sale: ISale,
-  requested: ReadonlyMap<number, number>,
-  wanted: readonly IWantedReturn[],
-  now: Date,
-): void => {
+/** Only an admin opens one after the time of the customer is over. */
+export const assertReportable = (sale: ISale, now: Date, isByShop = false): void => {
   const refusal = returnRefusal(sale, now);
   if (refusal === 'not_delivered')
     throw new ConflictError('Only delivered goods can be returned.', { reason: 'RETURN_NOT_DELIVERED' });
-  if (refusal === 'window_ended')
+  if (refusal === 'window_ended' && !isByShop)
     throw new ConflictError(
       `Goods can be returned within ${sale.returnWindowHours} hours of the delivery. Write to the shop.`,
       { reason: 'RETURN_TOO_LATE' },
     );
+};
+
+/** `requested`: by line, the units of earlier returns that were not rejected. */
+export const assertGoodsLeft = (
+  sale: ISale,
+  requested: ReadonlyMap<number, number>,
+  wanted: readonly IWantedReturn[],
+): void => {
   if (new Set(wanted.map(({ orderItemId }) => orderItemId)).size !== wanted.length)
     throw new InvalidRequestError('Name each product once.');
   for (const { orderItemId, quantity } of wanted) {

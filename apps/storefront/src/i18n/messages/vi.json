@@ -814,6 +814,8 @@
     "RETURN_TOO_LATE": "Đã hết hạn gửi yêu cầu trên web. Bạn liên hệ shop qua Zalo, Messenger hoặc hotline để được hỗ trợ.",
     "RETURN_QUANTITY": "Số lượng trả nhiều hơn số còn được trả. Hãy tải lại trang.",
     "RETURN_VIDEO_REQUIRED": "Hãy tải lên video mở hàng cho thấy vấn đề.",
+    "NO_EVIDENCE_REQUEST": "Shop không còn chờ bằng chứng cho khiếu nại này. Hãy tải lại trang.",
+    "EVIDENCE_TOO_LATE": "Đã hết thời gian gửi thêm bằng chứng. Bạn liên hệ shop qua Zalo, Messenger hoặc hotline.",
     "NO_OPEN_OFFER": "Phương án này không còn chờ trả lời.",
     "VERSION_CONFLICT": "Shop vừa thay đổi phương án. Hãy xem lại rồi trả lời.",
     "REPLACEMENT_UNAVAILABLE": "Mô hình thay thế vừa hết hàng. Hãy yêu cầu phương án khác.",
@@ -1108,15 +1110,11 @@
     "removeItem": "Xóa {name} khỏi giỏ"
   },
   "returns": {
-    "title": "Trả hàng và hỗ trợ mô hình",
+    "complain": "Khiếu nại",
+    "title": "Khiếu nại và đổi trả",
     "deadline": "Gửi yêu cầu trước {time}. Sau thời hạn này, bạn liên hệ shop qua Zalo, Messenger hoặc hotline.",
     "case": "Yêu cầu #{id}",
     "proposedRefund": "Đề xuất hoàn: {amount}",
-    "status": {
-      "REQUESTED": "Chờ kiểm tra",
-      "RECEIVED": "Đã nhận hàng",
-      "REJECTED": "Từ chối"
-    },
     "reasons": {
       "defective": "Mô hình lỗi",
       "not_as_described": "Khác đáng kể so với mô tả",
@@ -1127,15 +1125,14 @@
       "undisclosed_defect": "Lỗi chưa được công bố",
       "shipping_damage": "Hư hỏng khi vận chuyển"
     },
-    "requestTitle": "Hỗ trợ · Đơn {id}",
+    "requestTitle": "Khiếu nại · Đơn {id}",
     "allRequested": "Toàn bộ số lượng của dòng này đã có yêu cầu.",
     "chooseReason": "Chọn lý do",
     "note": "Thông tin gửi cửa hàng",
     "evidence": "Video mở hàng (bắt buộc) và ảnh",
     "evidenceNote": "Tải lên video quay liên tục từ lúc mở kiện tới khi thấy rõ lỗi (MP4/MOV/WebM, tối đa 100 MB); có thể thêm ảnh.",
-    "ownerNote": "Chủ cửa hàng sẽ xem video và liên hệ trực tiếp với bạn để thống nhất việc trả hàng và hoàn tiền.",
-    "toastCreated": "Đã gửi yêu cầu hỗ trợ.",
-    "request": "Gửi yêu cầu hỗ trợ",
+    "ownerNote": "Shop xem video rồi xác nhận và gửi bạn mã khiếu nại, hoặc hỏi thêm nếu chưa đủ rõ. Sau đó hai bên thống nhất cách giải quyết.",
+    "toastCreated": "Shop đã nhận khiếu nại của bạn.",
     "intro": "Chọn mô hình và mô tả điểm khác với tình trạng đã thoả thuận. Cần một video quay liên tục từ lúc mở kiện tới khi thấy rõ lỗi; có thể thêm ảnh.",
     "windowClosed": "Đã hết hạn gửi yêu cầu trên web. Bạn liên hệ shop qua một trong các kênh dưới đây để được hỗ trợ.",
     "quantity": "Số lượng (tối đa {max})",
@@ -1145,7 +1142,29 @@
     "selectReasons": "Chọn lý do cho từng mô hình đã chọn.",
     "rejection": "Lý do kiểm tra: {reason}",
     "videoRequired": "Vui lòng tải lên video mở hàng cho thấy lỗi.",
-    "removeEvidence": "Bỏ tệp {name} khỏi yêu cầu"
+    "removeEvidence": "Bỏ tệp {name} khỏi yêu cầu",
+    "complaint": "Khiếu nại {code}",
+    "stage": {
+      "waiting": "Chờ shop kiểm tra",
+      "evidence": "Cần thêm bằng chứng",
+      "confirmed": "Shop đã xác nhận",
+      "offered": "Chờ bạn phản hồi",
+      "revise": "Chờ shop gửi phương án mới",
+      "accepted": "Đã đồng ý, chờ thực hiện",
+      "resolved": "Đã hoàn tất",
+      "rejected": "Từ chối"
+    },
+    "openedByShop": "Shop mở giúp bạn theo thông tin bạn đã báo.",
+    "evidenceAnswer": {
+      "title": "Shop cần xem thêm",
+      "due": "Gửi trước {time}. Sau thời hạn này, shop quyết định theo những gì đã có.",
+      "files": "Ảnh hoặc video bổ sung",
+      "filesNote": "MP4/MOV/WebM tối đa 100 MB, ảnh tối đa 10 MB.",
+      "note": "Lời nhắn cho shop (không bắt buộc)",
+      "fileRequired": "Chọn ít nhất một ảnh hoặc video.",
+      "send": "Gửi bằng chứng",
+      "sent": "Đã gửi bằng chứng cho shop."
+    }
   },
   "unboxing": {
     "kicker": "Quan trọng khi nhận hàng",
@@ -2117,11 +2136,17 @@
       "offered": "Ghi nhận đề xuất",
       "accepted": "Khách đồng ý",
       "rejected": "Khách yêu cầu sửa",
-      "resolved": "Xác minh đã hoàn tất"
+      "resolved": "Xác minh đã hoàn tất",
+      "confirmed": "Shop xác nhận khiếu nại",
+      "evidence_requested": "Shop hỏi thêm bằng chứng",
+      "evidence_added": "Khách gửi thêm bằng chứng"
     },
     "reviseNote": "Bạn muốn shop sửa gì? (không bắt buộc, chỉ gửi khi bạn yêu cầu sửa)",
     "reviseNoteShown": "Khách muốn sửa: {note}",
-    "acceptNoteTerms": "Đọc kỹ nội dung và phiên bản đề xuất trước khi đồng ý."
+    "acceptNoteTerms": "Đọc kỹ nội dung và phiên bản đề xuất trước khi đồng ý.",
+    "confirmed": "Shop đã xác nhận khiếu nại và đang chuẩn bị phương án giải quyết.",
+    "awaitingEvidence": "Shop chờ bạn gửi thêm bằng chứng.",
+    "noteShown": "Nội dung: {note}"
   },
   "buyback": {
     "title": "Thu mua mô hình",
@@ -2524,9 +2549,12 @@
       "partner_update": "Cập nhật hồ sơ đối tác",
       "partner_listing_update": "Cập nhật tin đăng bán",
       "order_return_received": "Shop đã nhận hàng trả lại",
-      "order_return_rejected": "Yêu cầu trả hàng chưa được chấp nhận",
+      "order_return_rejected": "Khiếu nại chưa được chấp nhận",
       "order_support_offered": "Shop đề xuất phương án hỗ trợ, chờ bạn đồng ý",
-      "order_support_resolved": "Phương án hỗ trợ đã hoàn tất"
+      "order_support_resolved": "Phương án hỗ trợ đã hoàn tất",
+      "complaint_received": "Shop đã nhận khiếu nại của bạn",
+      "complaint_confirmed": "Shop đã xác nhận khiếu nại",
+      "complaint_evidence_requested": "Shop cần thêm bằng chứng cho khiếu nại"
     },
     "amounts": {
       "amountVnd": "Số tiền: {amount}",
@@ -2676,8 +2704,8 @@
         "answer": "Điểm đủ điều kiện được ghi nhận sau khi đơn đã thanh toán, giao hàng và hoàn tất mà không có tranh chấp. Phí giao hàng và phí dịch vụ không tích điểm. Việc áp dụng theo chính sách thành viên đã được duyệt."
       },
       "returns": {
-        "question": "Tôi yêu cầu đổi trả ở đâu?",
-        "answer": "Mở Đơn hàng & đổi trả, xem chi tiết đơn cần hỗ trợ và các lựa chọn theo trạng thái hiện tại. Gửi bằng chứng được yêu cầu nếu đơn đủ điều kiện đổi trả."
+        "question": "Tôi khiếu nại hoặc đổi trả ở đâu?",
+        "answer": "Mở Đơn hàng & đổi trả, bấm Khiếu nại ở đơn đã nhận và gửi video mở hàng. Khi shop xác nhận, bạn có mã khiếu nại và theo dõi cách giải quyết ngay trong đơn."
       },
       "address": {
         "question": "Tôi có thể lưu nhiều địa chỉ giao hàng không?",
@@ -3806,12 +3834,14 @@
       "returns": "Trả hàng/Hoàn tiền"
     },
     "returnState": {
-      "REQUESTED": "Trả hàng: chờ shop kiểm tra",
-      "RECEIVED": "Trả hàng: shop đã nhận",
-      "REJECTED": "Trả hàng: bị từ chối",
-      "OFFERED": "Trả hàng: chờ bạn phản hồi phương án",
-      "AGREED": "Trả hàng: đã thống nhất phương án",
-      "RESOLVED": "Trả hàng: đã xử lý xong"
+      "waiting": "Khiếu nại: chờ shop kiểm tra",
+      "evidence": "Khiếu nại: shop cần thêm bằng chứng",
+      "confirmed": "Khiếu nại: shop đã xác nhận",
+      "offered": "Khiếu nại: chờ bạn phản hồi phương án",
+      "revise": "Khiếu nại: chờ shop gửi phương án mới",
+      "accepted": "Khiếu nại: đã thống nhất phương án",
+      "resolved": "Khiếu nại: đã xử lý xong",
+      "rejected": "Khiếu nại: bị từ chối"
     },
     "state": {
       "toPay": "Chờ thanh toán",
@@ -3864,7 +3894,8 @@
       "track": "Theo dõi đơn",
       "buyAgain": "Mua lại",
       "detail": "Xem chi tiết",
-      "hideDetail": "Thu gọn"
+      "hideDetail": "Thu gọn",
+      "complain": "Khiếu nại"
     },
     "progress": {
       "label": "Tiến trình đơn hàng",
